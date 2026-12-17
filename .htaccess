@@ -1,0 +1,145 @@
+ErrorDocument 404 /404.php
+ErrorDocument 403 /404.php
+Options -Indexes
+AddDefaultCharset utf-8
+AddType image/webp .webp
+AddType font/woff2 .woff2
+
+# ---------- Arquivos que nunca podem ser abertos pelo navegador ----------
+<FilesMatch "^(\..*|(header|footer)\.php|ftpsync\.settings|composer\.(json|lock)|package(-lock)?\.json|.*\.md|error_log|.*\.sql)$">
+    Require all denied
+</FilesMatch>
+# vale também quando a subpasta tem .htaccess próprio
+<If "%{REQUEST_URI} =~ m#/(vendor|inc|tools|dados|_backup|node_modules|\.git|\.github)(/|$)#">
+    Require all denied
+</If>
+
+RewriteEngine On
+
+# ---------- O mesmo bloqueio de cima, para servidores que não conhecem aqueles comandos ----------
+RewriteRule (^|/)(vendor|inc|tools|dados|_backup|node_modules)(/|$) - [F]
+RewriteRule (^|/)\.(?!well-known/) - [F]
+RewriteRule (^|/)(header\.php|footer\.php|ftpsync\.settings|error_log|composer\.(json|lock)|package(-lock)?\.json)$ - [F]
+RewriteRule \.(md|sql|sqlite)$ - [F,NC]
+# do painel, só abre a pasta cms/admin/, sem os arquivos das telas
+RewriteRule ^cms/(?!admin(/|$)) - [F]
+RewriteRule ^cms/admin/telas(/|$) - [F]
+
+# ---------- HTTPS (não vale neste computador nem na rede local, para testar pelo celular) ----------
+# Precisa de certificado SSL no servidor. Se o site entrar em redirecionamento infinito, comente as 4 linhas.
+RewriteCond %{HTTP_HOST} !^(localhost|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$ [NC]
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# remover www da url
+# RewriteCond %{HTTP_HOST} ^www\.(.*)$ [NC]
+# RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+# ---------- Manutenção (painel > Site no ar) ----------
+# Só age com o Green Panel e a pasta manutencao/. Enquanto estiver ligada, o visitante vê a pasta manutencao/ sem o
+# endereço mudar, e o painel continua abrindo. A pasta pode ter uma página só ou um site inteiro, como o antigo:
+#   - um endereço que existe na pasta abre o arquivo de lá: / abre manutencao/index, /fotos abre manutencao/fotos.php
+#   - um endereço que ela não tem abre manutencao/404.php ou, sem esse arquivo, a página inicial da manutenção
+# Para o Google saber que é passageiro, a página inicial da manutenção começa com (veja o README):
+#   <?php http_response_code(503); header('Retry-After: 86400'); ?>
+#
+# %1 é a pasta do site no endereço: / no servidor, /pasta/projeto/ no computador de desenvolvimento
+RewriteCond %{REQUEST_URI}::$1 ^(.*?/)(.*)::\2$
+RewriteRule ^(.*)$ - [E=PASTA_DO_SITE:%1]
+# quem entrou no painel tem um cookie com o código que está em dados/manutencao/
+RewriteCond %{HTTP_COOKIE} (?:^|;\s*)cms_ver=([a-f0-9]{32})(?:;|$)
+RewriteCond %{DOCUMENT_ROOT}%{ENV:PASTA_DO_SITE}dados/manutencao/%1.txt -f
+RewriteRule ^ - [E=PODE_VER:sim]
+# os visitantes, enquanto a manutenção estiver ligada
+RewriteCond %{ENV:PODE_VER} !=sim
+RewriteCond %{DOCUMENT_ROOT}%{ENV:PASTA_DO_SITE}dados/manutencao/ligada.txt -f
+RewriteRule ^ - [E=EM_MANUTENCAO:sim]
+# o endereço existe na pasta manutencao/ (arquivo, página sem .php ou pasta)
+RewriteCond %{ENV:EM_MANUTENCAO} =sim
+RewriteCond %{DOCUMENT_ROOT}%{ENV:PASTA_DO_SITE}manutencao/$1 -f [OR]
+RewriteCond %{DOCUMENT_ROOT}%{ENV:PASTA_DO_SITE}manutencao/$1.php -f [OR]
+RewriteCond %{DOCUMENT_ROOT}%{ENV:PASTA_DO_SITE}manutencao/$1 -d
+RewriteRule ^(?!cms/|manutencao/|\.well-known/)(.*)$ manutencao/$1 [L]
+# não existe: a página de erro da manutenção
+RewriteCond %{ENV:EM_MANUTENCAO} =sim
+RewriteCond %{DOCUMENT_ROOT}%{ENV:PASTA_DO_SITE}manutencao/404.php -f
+RewriteRule ^(?!cms/|manutencao/|\.well-known/) manutencao/404.php [L]
+# sem página de erro: a inicial da manutenção
+RewriteCond %{ENV:EM_MANUTENCAO} =sim
+RewriteRule ^(?!cms/|manutencao/|\.well-known/) manutencao/ [L]
+
+# ---------- Endereços ----------
+RewriteRule ^sitemap\.xml$ seo/sitemap.php [L]
+RewriteRule ^robots\.txt$ seo/robots.php [L]
+
+# um endereço só por página: /contato.php vira /contato e /index vira /
+RewriteCond %{ENV:REDIRECT_STATUS} ^$
+RewriteCond %{THE_REQUEST} ^(?:GET|HEAD)\s(/(?!/)(?:[^?\s]*/)?)index(?:\.php)?[?\s]
+RewriteRule ^ %1 [R=301,L]
+RewriteCond %{ENV:REDIRECT_STATUS} ^$
+RewriteCond %{REQUEST_URI} !/(mail|seo)/
+RewriteCond %{THE_REQUEST} ^(?:GET|HEAD)\s(/(?!/)[^?\s]+)\.php[?\s]
+RewriteRule ^ %1 [R=301,L]
+
+# entrega foto.jpg.webp no lugar de foto.jpg para quem aceita WebP
+RewriteCond %{HTTP_ACCEPT} image/webp
+RewriteCond %{REQUEST_FILENAME}.webp -f
+RewriteRule ^(.+\.(?:jpe?g|png))$ $1.webp [NC,T=image/webp,L]
+
+# endereços sem .php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([^\.]+)$ $1.php [NC,L]
+
+# ---------- Compactação ----------
+<IfModule mod_deflate.c>
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/xml application/javascript text/javascript application/json application/ld+json image/svg+xml
+    </IfModule>
+</IfModule>
+
+# ---------- Cache (CSS e JS levam ?v=data no endereço, então mudam sozinhos) ----------
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType text/javascript "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+    ExpiresByType image/x-icon "access plus 1 month"
+</IfModule>
+
+# No desenvolvimento nada fica guardado, para uma imagem trocada aparecer na hora
+<If "%{HTTP_HOST} =~ m#^(localhost|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$#">
+    <IfModule mod_expires.c>
+        ExpiresActive Off
+    </IfModule>
+    <IfModule mod_headers.c>
+        Header set Cache-Control "no-cache"
+    </IfModule>
+</If>
+
+# ---------- Cabeçalhos de segurança ----------
+<IfModule mod_headers.c>
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    # Só em HTTPS e fora deste computador: por 6 meses, o navegador não abre mais o site sem certificado válido
+    Header always set Strict-Transport-Security "max-age=15552000" "expr=(%{HTTPS} == 'on' || %{HTTP:X-Forwarded-Proto} == 'https') && %{HTTP_HOST} !~ m#^(localhost|\d+\.\d+\.\d+\.\d+)(:\d+)?$#"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    # Lista de onde o site pode carregar coisas. Já libera Google Analytics/Tag Manager, Pixel da Meta, Maps, YouTube
+    # e Vimeo.
+    # Scripts só em arquivos: <script> solto na página e onclick="" são bloqueados. style="" continua valendo.
+    # Se um serviço novo não aparecer, veja o erro no console e acrescente o endereço dele aqui.
+    # setifempty: uma página com trechos de código de Integrações manda uma regra própria, com nonce (inc/pagina.php)
+    Header setifempty Content-Security-Policy "default-src 'self'; script-src 'self' https://*.googletagmanager.com https://*.google-analytics.com https://connect.facebook.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.facebook.com https://connect.facebook.net; frame-src 'self' https://www.google.com https://maps.google.com https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+    <FilesMatch "\.(jpe?g|png)(\.webp)?$">
+        Header append Vary Accept
+    </FilesMatch>
+</IfModule>

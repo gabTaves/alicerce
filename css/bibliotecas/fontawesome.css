@@ -1,0 +1,5 @@
+/* Só nas páginas com $usa = ['fontawesome']. Depois de mudar, rode "npm run build". */
+@import '../../node_modules/@fortawesome/fontawesome-free/css/fontawesome.css';
+@import '../../node_modules/@fortawesome/fontawesome-free/css/solid.css';
+@import '../../node_modules/@fortawesome/fontawesome-free/css/regular.css';
+@import '../../node_modules/@fortawesome/fontawesome-free/css/brands.css';

@@ -1,0 +1,11 @@
+// Fonte servida pelo próprio site. O build copia os arquivos do pacote @fontsource/montserrat.
+// Para trocar: instale o pacote da fonte, ajuste "fontes" no tools/build.js, este arquivo e o preload no header.php.
+@each $peso in 400, 700 {
+    @font-face {
+        font-family: Montserrat;
+        font-style: normal;
+        font-weight: $peso;
+        font-display: swap;
+        src: url('../webfonts/montserrat-latin-#{$peso}-normal.woff2') format('woff2');
+    }
+}

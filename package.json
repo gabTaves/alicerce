@@ -1,0 +1,92 @@
+{
+  "name": "alicerce",
+  "version": "4.0.0",
+  "description": "O alicerce de cada site em PHP.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "prenovo": "node tools/conferir-node.cjs",
+    "novo": "node tools/novo.js",
+    "painel": "node tools/painel.js",
+    "modulo": "node tools/modulo.js",
+    "predev": "node tools/conferir-node.cjs",
+    "dev": "node tools/build.js --dev",
+    "prebuild": "node tools/conferir-node.cjs",
+    "build": "node tools/build.js",
+    "prepacote": "npm run build",
+    "pacote": "node tools/pacote.js",
+    "test": "npm run test:unidade && node tools/testar.js",
+    "test:unidade": "php tools/unidade.php",
+    "testar:painel": "node tools/testar-painel.js",
+    "lint:js": "eslint -c tools/eslint.config.js .",
+    "lint:css": "stylelint \"css/**/*.{scss,css}\"",
+    "lint:formato": "prettier --check \"js/**/*.js\" \"css/**/*.{scss,css}\" \"tools/*.{js,cjs}\" package.json composer.json \"!**/*.min.*\"",
+    "lint:php": "php tools/phpcs/vendor/squizlabs/php_codesniffer/bin/phpcs --standard=tools/phpcs/regras.xml",
+    "format": "prettier --write \"js/**/*.js\" \"css/**/*.{scss,css}\" \"tools/*.{js,cjs}\" package.json composer.json \"!**/*.min.*\" && eslint -c tools/eslint.config.js . --fix && stylelint \"css/**/*.{scss,css}\" --fix && prettier --write \"js/**/*.js\" \"css/**/*.{scss,css}\" \"tools/*.{js,cjs}\" package.json composer.json \"!**/*.min.*\" --log-level warn && php tools/phpcs/vendor/squizlabs/php_codesniffer/bin/phpcbf --standard=tools/phpcs/regras.xml",
+    "lint": "npm run lint:js && npm run lint:css && npm run lint:formato && npm run lint:php"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@fontsource/montserrat": "^5.3.1",
+    "@fortawesome/fontawesome-free": "^7.3.1",
+    "@popperjs/core": "^2.11.8",
+    "bootstrap": "^5.3.9",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "glightbox": "^3.3.1",
+    "globals": "^17.15.0",
+    "jquery": "^4.1.0",
+    "playwright-core": "^1.66.0",
+    "prettier": "^3.10.3",
+    "sass": "^1.109.0",
+    "sharp": "^0.35.6",
+    "stylelint": "^18.2.0",
+    "stylelint-config-standard-scss": "^18.0.0",
+    "swiper": "^14.5.0"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "tabWidth": 4,
+    "printWidth": 120,
+    "endOfLine": "lf",
+    "overrides": [
+      {
+        "files": [
+          "*.json",
+          "*.md"
+        ],
+        "options": {
+          "tabWidth": 2
+        }
+      }
+    ]
+  },
+  "stylelint": {
+    "extends": "stylelint-config-standard-scss",
+    "ignoreFiles": [
+      "**/*.min.css",
+      "assets/**",
+      "_backup/**",
+      "vendor/**",
+      "tools/**",
+      "node_modules/**"
+    ],
+    "rules": {
+      "block-no-empty": null,
+      "rule-empty-line-before": null,
+      "no-descending-specificity": null,
+      "import-notation": null,
+      "media-feature-range-notation": null,
+      "selector-class-pattern": null,
+      "scss/no-global-function-names": null
+    }
+  },
+  "allowScripts": {
+    "@parcel/watcher": false,
+    "esbuild": false
+  }
+}

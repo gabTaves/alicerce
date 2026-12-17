@@ -1,0 +1,28 @@
+// Galeria de fotos (inc/blocos/galeria.php)
+.galeria {
+    margin-bottom: 3rem;
+}
+
+.galeria-fotos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(45%, 15rem), 1fr));
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    a {
+        display: block;
+        overflow: hidden;
+    }
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        transition: transform 0.3s;
+    }
+    a:hover img {
+        transform: scale(1.04);
+    }
+}

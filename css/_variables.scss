@@ -1,0 +1,15 @@
+$padrao: #000;
+$detalhe: #555; // cor dos links e botões: mantenha contraste de pelo menos 4,5 com o fundo
+
+$foco: #0a58ca; // contorno de quem navega pelo teclado
+
+$sans-serif: 'Montserrat', sans-serif;
+
+// Bootstrap: lista completa em node_modules/bootstrap/scss/_variables.scss
+$primary: $detalhe;
+$body-color: $padrao;
+$font-family-sans-serif: $sans-serif;
+$link-color: $detalhe;
+$link-decoration: none;
+$link-hover-decoration: none;
+$grid-gutter-width: 2rem; // 1rem de cada lado da coluna

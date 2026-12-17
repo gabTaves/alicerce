@@ -1,0 +1,181 @@
+# Mudanças
+
+## 4.0.0 - 2026-12-17
+
+- **Nome e marca:** o projeto passou a se chamar **Alicerce** — o alicerce de cada site em PHP. O símbolo, as
+  cores e os arquivos da marca ficam em `docs/marca/`.
+- **Licença MIT:** `LICENSE` na raiz e `license` MIT no `package.json` e no `composer.json`.
+- **Primeira versão pública:** o repositório no GitHub começa aqui. O changelog guarda a história das versões
+  anteriores (3.x); as tags antigas não vêm no histórico novo.
+- O nome novo também aparece nas ferramentas: `copiarAlicerce()` em `tools/arquivos.js` e nos avisos e
+  comentários. Nenhum site já feito precisa mudar: ele tem o código copiado, não depende deste pacote.
+- **README:** como clonar e instalar, o que vem pronto, sumário, requisitos completos, o Green Panel
+  explicado numa seção só e as licenças das bibliotecas de terceiros.
+- **Comparação com o painel:** `tools/comparar.php` passou a conferir `fonteParaCelular()` também, com um
+  caminho que tem espaço; a função é a mesma dos dois lados.
+- **Requisitos:** `ext-mbstring` declarada no `composer.json` (o formulário usa `mb_substr`) e um
+  `.gitattributes` para guardar os arquivos com LF e reconhecer os binários.
+
+## 3.4.1 - 2026-12-17
+
+- **Manutenção:** qualquer endereço mostra a manutenção. Antes, um endereço que a pasta `manutencao/` não tinha, como
+  `/contato`, dava o erro cru do Apache. Com o site antigo em `manutencao/`, os endereços dele abrem e os outros vão
+  para o `manutencao/404.php`. O README mostra como a página responder 503, para o Google saber que é passageiro.
+- **Homologação:** `'homologacao'` em `inc/site.php` diz quando o site fica fora dos buscadores. Sem preencher,
+  continua valendo a subpasta. Um site que fica de vez numa subpasta usa `false`.
+- **Trechos de código:** com eles, a regra de segurança aceita só os scripts com o nonce e os que eles carregarem
+  (`'strict-dynamic'`). Antes, aceitava script de qualquer endereço https. Os scripts do `header.php` e do
+  `footer.php` levam o nonce.
+- `npm test` roda antes os testes de unidade, em `tools/unidade.php`, como no site da NOVA studio.
+- O `dist/` entra no ignore do ftpsync, com `npm run novo` e `npm run painel`. O README de "Publicar por FTP"
+  explica o `npm run pacote` e a pasta `manutencao/`.
+- No `header.php`, o endereço principal (canonical) ficou mais fácil de ler.
+
+## 3.4.0 - 2026-12-17
+
+Vindo do site da NOVA studio, onde foi feito e testado primeiro.
+
+- **Um SCSS por bloco:** `css/blocos/_banner.scss` tem o estilo de `inc/blocos/banner.php`, e assim para cada bloco. `npm run modulo` cria o estilo do bloco novo lá.
+- **JavaScript em módulos:** cada arquivo de `js/` usa `import` e `export`, e o `js/main.js` liga tudo. As funções do site saem de `window`, e o `js/ready.js` sai: os exemplos estão no fim do `main.js`.
+- **`npm run novo` pergunta os blocos:** os que ficam de fora saem com o estilo, a linha nas páginas e o módulo do painel.
+- **Menu do celular** fecha ao escolher um item, ao tocar fora e com Esc.
+- **SEO com o Green Panel 0.17:** `inc/paginas.php` liga cada página ao módulo dela em Páginas. O `header.php` usa o título, a descrição, o compartilhamento, o canonical, o noindex e o nofollow de lá, e o `/sitemap.xml` tira as páginas escondidas.
+- **Integrações:** Pixel da Meta, verificação do Search Console e trechos de código, com nonce na regra de segurança.
+- `.htaccess`: a regra da manutenção do painel, com a pasta `manutencao/`.
+- O endereço do site pode vir do `CMS_URL` do `mail/.env`, e o site numa subpasta fica fora dos buscadores.
+- `npm run pacote` monta em `dist/` o que vai para o servidor.
+- `npm test` funciona com o site em manutenção e ignora links com `#`.
+
+## 3.3.0 - 2026-12-16
+
+- `npm run testar:painel` envia o formulário de contato para um servidor de e-mail falso e testa o JavaScript do painel: prévia, fotos, ordem e aviso ao sair.
+- O teste das funções repetidas cobre também o período no ar e o mapa.
+- `.htaccess`: cabeçalho HSTS. Em HTTPS, o navegador passa a abrir o site só com certificado válido, por 6 meses.
+- Bolinhas do carrossel com área de toque de 24 pixels, e links da política de privacidade sublinhados.
+
+## 3.2.2 - 2026-12-16
+
+- Testado no PHP 8.0, 8.3 e 8.5, sem avisos.
+- `SERVIDOR=http://localhost:8185 npm test` testa em outro Apache, para conferir outra versão do PHP. Vale também para o `npm run testar:painel`.
+
+## 3.2.1 - 2026-12-16
+
+- Links para ligar funcionam com 0800, 4004 e números sem DDD.
+
+## 3.2.0 - 2026-12-16
+
+- jQuery 4.1. O código do esqueleto não precisou mudar, e o arquivo das bibliotecas ficou 8 KB menor.
+- Ao trazer um plugin de um site antigo, teste: o jQuery 4 tirou funções como `$.isArray()`, `$.trim()` e `$.type()`. Veja "Plugins de jQuery" no README.
+
+## 3.1.0 - 2026-12-16
+
+- Precisa do Node 26: `nvm use 26.15.0`. Com uma versão antiga, `dev`, `build` e `novo` param e avisam.
+- Sass, esbuild, sharp, ESLint, Stylelint, Prettier e Playwright nas versões atuais. O `npm audit` não aponta mais nada.
+- Os arquivos gerados servem para o Chrome e o Edge 100, o Firefox 100 e o Safari 15, ou mais novos. O Safari 14 saiu.
+- As regras do ESLint foram para `tools/eslint.config.js`, o formato que a versão nova exige.
+- O jQuery continua no 3.7.
+
+## 3.0.0 - 2026-12-16
+
+Precisa do PHP 8.0. Os nomes mudaram para ficar iguais aos do Green Panel. Um site pronto não precisa mudar: ele tem a própria cópia de tudo.
+
+| Antes | Agora |
+|---|---|
+| `$title`, `$description` | `$titulo`, `$descricao` |
+| `$image`, `$canonical`, `$noindex` | `$imagem`, `$enderecoPrincipal`, `$foraDosBuscadores` |
+| `$tem_mapa` | `$temMapa`, e assim em todas as variáveis do PHP |
+| `bloco('galeria', ['albuns' => ...])`, `bloco('agenda', ['eventos' => ...])` | `['itens' => ...]`, como no banner |
+| `foto($imagem, $alt, $tamanho, $atributos, $celular)` | `foto($imagem, $alt, $tamanho, $celular, $atributos)` |
+| `scrolledHeader()`, `onImgLoad()` | `marcarRolagem()`, `aoCarregarImagem()` |
+| `mapDisableScroll()`, `checkView()` | `travarMapas()`, `mostrarAoRolar()` |
+
+- Quatro espaços em todos os arquivos, no lugar de tabs no JavaScript e no SCSS.
+- `npm run modulo -- depoimentos` cria um bloco e, com o painel, o módulo para o cliente editar.
+- `npm run testar:painel` monta um site temporário com o painel, testa os dois juntos e confere se as funções repetidas dão o mesmo resultado.
+- Guia de estudo em `tools/guia-de-estudo.md`: o caminho de um pedido, a ordem de leitura e três exercícios.
+- No SCSS, as classes aparecem com o nome inteiro, para a busca do editor encontrar.
+- A agenda funciona sem o painel e escreve a data por extenso.
+- O banner que se mexe tem um botão de pausa.
+- A página inicial já vem com um `<h1>`, e o `npm test` cobra um em cada página.
+- Segunda trava das pastas privadas no `.htaccess`, para hospedagens que ignoram a primeira.
+- O mapa em `inc/site.php` aceita um endereço ou o código de "Incorporar um mapa". O link longo da barra do navegador, só no painel.
+- Um arquivo novo em `inc/` entra sozinho na verificação do PHP, e um bloco novo lê sozinho o módulo de mesmo nome.
+
+## 2.8.0 - 2026-12-16
+
+- O verificador de PHP agora é o PHP_CodeSniffer, com as regras em `tools/phpcs/regras.xml`. O Avast confundia o arquivo de regras do anterior com um vírus, e ele ia junto para cada site novo.
+- Testado também no Node 26.
+
+## 2.7.0 - 2026-12-16
+
+- Mapa sempre visível, sem botão. Aceita o link de compartilhar do Google Maps (no painel) ou o código de "Incorporar um mapa". A página de privacidade cita o Google quando há mapa.
+- No bloco do mapa, `busca` passou a se chamar `lugar`.
+- Código reescrito para ficar mais legível: dados em cima e HTML embaixo, funções pequenas e linhas curtas. As regras estão no README.
+- Funções novas: `atributos()`, `classes()` e `linhas()`. Bloco novo: campo de formulário.
+- `inc/site.php` ficou só com os dados do site. O resto foi para `inc/inicio.php`.
+- `npm run painel` apaga as telas da versão anterior ao atualizar.
+
+## 2.6.0 - 2026-12-16
+
+- Bloco novo: agenda, em ordem de data, que tira sozinha o que já passou.
+- Mapa e pop-up também leem do painel. O mapa entrou na página de contato.
+- Pop-up: o título passa a aparecer mesmo quando não há texto nem botão. Para uma imagem com link, use só `alt`.
+
+## 2.5.0 - 2026-12-16
+
+- Green Panel opcional: `npm run novo` pergunta se inclui, e `npm run painel` instala ou atualiza num site pronto. Banner, galeria, contato, redes e WhatsApp leem dele.
+- Blocos novos: galeria com ampliação e dados de contato.
+- Banner: foto para celular, e o banner só de imagem aparece inteiro, com a foto toda como link.
+- `foto()` aceita uma versão para celular.
+
+## 2.4.0 - 2026-12-16
+
+- Blocos prontos: banner, WhatsApp, redes sociais, mapa e pop-up, com demonstração em `/blocos`.
+- `$noindex` tira uma página dos buscadores.
+
+## 2.3.0 - 2026-12-16
+
+- `npm test` abre o site e confere páginas, menu, formulário, 404 e bloqueios.
+- Scripts só em arquivos. Analytics e Tag Manager pelo código em `inc/site.php`.
+- Função `foto()` e tamanhos menores gerados pelo build. Fotos de celular saem com a rotação certa.
+- Vídeos do YouTube, do Vimeo e .mp4 abrem na galeria.
+- Font Awesome opcional, com `$usa = ['fontawesome']`. O ícone do menu virou SVG.
+- PHPMailer 7.5, com correções de segurança.
+- `.github/` pronto para quando houver repositório.
+
+## 2.2.0 - 2026-12-16
+
+- Comando `npm run novo` para criar um site a partir do esqueleto.
+- Formulário: aviso no campo com erro, falha do servidor não conta no limite de envios e página de privacidade.
+- Um endereço só por página, sem `.php`. `header.php` e `footer.php` não abrem sozinhos.
+- FTP: `ignore` impede o envio de senhas, backups e arquivos de desenvolvimento.
+- Páginas em subpastas: funções `url()` e `arquivo()`, com a pasta do site descoberta sozinha.
+- `npm run dev` refaz a `.webp` de uma imagem trocada e gera a versão final ao sair com Ctrl+C.
+- Teste pelo celular na rede local, sem forçar HTTPS.
+- Parágrafos e títulos herdam a cor da seção. Animações `.a-el` só escondem o conteúdo com o JS funcionando.
+- Logo e imagem de compartilhamento em `inc/site.php`.
+- Saíram easeScroll, hamburgers e blocos vazios. Tempos das classes `.delay-*` corrigidos.
+
+## 2.1.1 - 2026-12-12
+
+- Raiz mais enxuta: build e histórico em `tools/`, robots e sitemap em `seo/`, regras de verificação no `package.json`.
+
+## 2.1.0 - 2026-12-12
+
+- Formulário: avisa quando o envio é rápido demais em vez de dizer que enviou, mantém o que foi digitado quando dá erro, limita envios por IP e protege o cookie de sessão.
+- Acessibilidade: cor padrão com contraste adequado, foco visível no teclado, link "Pular para o conteúdo" e respeito a quem pede menos movimento.
+- Desempenho: Swiper e GLightbox só nas páginas que usam, Bootstrap só com o necessário, fontes no próprio site, imagens WebP, compactação e cache.
+- Segurança: HTTPS forçado, cabeçalhos de segurança e bloqueio de `inc/` e `tools/`.
+- SEO: `robots.txt`, `sitemap.xml`, dados estruturados e favicon.
+- Organização: dados do site e menu em `inc/`, página ativa marcada pelo PHP.
+- Ferramentas: ESLint, Stylelint, Prettier, PHP-CS-Fixer e `.editorconfig`.
+
+## 2.0.0 - 2026-12-12
+
+- Bootstrap 5, Swiper e GLightbox no lugar de Bootstrap 4, Owl Carousel e Fancybox.
+- Build com npm, Sass e esbuild no lugar do Grunt.
+- Formulário com PHPMailer e dados de acesso em `mail/.env`.
+
+## 1.0.0
+
+- Versão original, guardada no primeiro commit.

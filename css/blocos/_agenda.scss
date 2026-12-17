@@ -1,0 +1,27 @@
+// Agenda de eventos (inc/blocos/agenda.php)
+.agenda {
+    margin-bottom: 3rem;
+}
+
+.agenda-eventos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.agenda-foto {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 1rem;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.agenda-quando {
+    margin-bottom: 0.25rem;
+    font-weight: 700;
+}

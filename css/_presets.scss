@@ -1,0 +1,106 @@
+html {
+    scroll-behavior: smooth;
+}
+
+// Fonte e cor do texto vêm do body (_variables.scss). Parágrafos e títulos herdam a cor da seção.
+a {
+    color: $detalhe;
+    transition: color 0.3s;
+    &:hover,
+    &:focus {
+        text-decoration: none;
+    }
+    &:hover {
+        color: shade-color($detalhe, 30%);
+    }
+}
+img {
+    max-width: 100%;
+    height: auto;
+}
+button {
+    cursor: pointer;
+}
+a,
+button,
+.btn,
+.form-control {
+    &:focus-visible {
+        outline: 3px solid $foco;
+        outline-offset: 2px;
+    }
+}
+.pular-conteudo {
+    position: absolute;
+    z-index: 1100;
+    top: 0;
+    left: 0;
+    padding: 0.75rem 1rem;
+    background: #fff;
+    transform: translateY(-110%);
+    &:focus {
+        transform: none;
+    }
+}
+.swiper {
+    --swiper-theme-color: #{$detalhe};
+    --swiper-navigation-size: 2rem;
+}
+
+// Animações de entrada. Só escondem o conteúdo quando o JS está funcionando (classe .js no <html>).
+.js .a-el {
+    &.in-view {
+        will-change: transform, opacity, filter;
+        transition-duration: 0.5s;
+        transition-property: transform, opacity, filter;
+        transition-timing-function: ease-out;
+    }
+    &.appear {
+        opacity: 0.1;
+        &.in-view {
+            opacity: 1;
+        }
+    }
+    &.in-left {
+        transform: translateX(-3rem);
+        &.in-view {
+            transform: translateX(0);
+        }
+    }
+    &.in-right {
+        transform: translateX(3rem);
+        &.in-view {
+            transform: translateX(0);
+        }
+    }
+    &.in-top {
+        transform: translateY(-3rem);
+        &.in-view {
+            transform: translateX(0);
+        }
+    }
+    &.in-bottom {
+        transform: translateY(3rem);
+        &.in-view {
+            transform: translateX(0);
+        }
+    }
+
+    // .delay-50 a .delay-1800, de 50 em 50 milissegundos
+    @for $i from 1 through 36 {
+        &.delay-#{$i * 50} {
+            transition-delay: $i * 0.05s;
+        }
+    }
+}
+
+// Quem pede menos movimento no sistema não vê animações
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .a-el {
+        transition: none !important;
+    }
+}

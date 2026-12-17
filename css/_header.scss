@@ -1,0 +1,26 @@
+.header-menu {
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+    flex-wrap: wrap;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.header-menu-item {
+    padding: 0.25rem 1rem;
+}
+
+.header-mobile-toggle {
+    padding: 0.5rem 1rem;
+    background: $detalhe;
+    color: #fff;
+    border: 0;
+    line-height: 0;
+    font-size: 1.5rem;
+    .icone {
+        fill: none; // o desenho é só de linhas
+    }
+}

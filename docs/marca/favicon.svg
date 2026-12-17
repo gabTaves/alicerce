@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Alicerce</title>
+  <rect width="64" height="64" rx="12" fill="#0D1110"/>
+  <path d="M17 43 32 14 47 43" fill="none" stroke="#22C55E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M24.5 33h15" fill="none" stroke="#22C55E" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M11 51h42" fill="none" stroke="#E5484D" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<ruleset name="Site">
+    <description>Regras de escrita do PHP: npm run lint:php confere, npm run format corrige</description>
+
+    <!-- Os arquivos que misturam HTML e PHP ficam de fora: a ferramenta bagunça a indentação do HTML -->
+    <file>../../inc</file>
+    <file>../../mail</file>
+    <file>../../seo</file>
+    <file>../unidade.php</file>
+    <exclude-pattern>*/inc/blocos/*</exclude-pattern>
+    <exclude-pattern>*/inc/menu.php</exclude-pattern>
+    <arg name="extensions" value="php"/>
+
+    <arg name="basepath" value="../.."/>
+    <arg name="colors"/>
+    <arg value="sp"/>
+
+    <rule ref="PSR12">
+        <!-- Um arquivo pode ter as funções e o que as usa, como inc/inicio.php -->
+        <exclude name="PSR1.Files.SideEffects"/>
+    </rule>
+    <rule ref="Generic.Arrays.DisallowLongArraySyntax"/>
+</ruleset>

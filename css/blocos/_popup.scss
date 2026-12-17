@@ -1,0 +1,36 @@
+// Pop-up (inc/blocos/popup.php)
+.popup {
+    width: min(31.25rem, 90vw);
+    max-height: 90vh;
+    padding: 0;
+    border: 0;
+    background: #fff;
+    color: $padrao;
+    &::backdrop {
+        background: rgb(0 0 0 / 60%);
+    }
+}
+
+// na prévia do painel, aparece aberto sem JavaScript
+.popup-previa {
+    position: fixed;
+    z-index: 1040;
+    inset: 0;
+    height: fit-content;
+    margin: auto;
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 60%);
+}
+
+.popup-fechar {
+    position: absolute;
+    z-index: 1;
+    top: 0.5rem;
+    right: 0.5rem;
+    padding: 0.75rem;
+    background-color: #fff;
+    opacity: 1;
+}
+
+.popup-texto {
+    padding: 1.5rem;
+}

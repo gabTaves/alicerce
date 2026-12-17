@@ -1,0 +1,36 @@
+# A cada envio para o GitHub: verifica o código, faz o build e roda os testes
+name: Verificar
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer
+      - run: npm ci
+      - run: composer install --no-interaction
+      - run: composer install --no-interaction --working-dir=tools/phpcs
+      - run: composer audit
+      - run: npm run lint
+      - run: npm run build
+      - name: Liga um Apache com o site
+        run: |
+          docker run -d --name site -p 8080:80 -v "$PWD:/var/www/html:ro" php:8.3-apache
+          docker exec site a2enmod rewrite headers expires deflate filter
+          docker restart site
+          timeout 30 sh -c 'until curl -so /dev/null http://localhost:8080/; do sleep 1; done'
+      - run: npm test
+        env:
+          SITE_URL: http://localhost:8080/

@@ -1,0 +1,17 @@
+{
+  "name": "alicerce/alicerce",
+  "description": "O alicerce de cada site em PHP",
+  "type": "project",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.0",
+    "ext-mbstring": "*",
+    "phpmailer/phpmailer": "^7.5",
+    "vlucas/phpdotenv": "^5.6"
+  },
+  "config": {
+    "platform": {
+      "php": "8.0.25"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <title>Alicerce — capa</title>
+  <rect width="1280" height="640" fill="#F3F0E8"/>
+  <text x="96" y="92" font-family="Segoe UI, sans-serif" font-size="17" font-weight="600" letter-spacing="3.4" fill="#6b6657">BASE PARA SITES EM PHP</text>
+  <svg x="96" y="120" width="180" height="180" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0D1110"/>
+  <path d="M19 41 32 17 45 41" fill="none" stroke="#22C55E" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25.5 32.5h13" fill="none" stroke="#22C55E" stroke-width="5" stroke-linecap="round"/>
+  <path d="M14 48.5h36" fill="none" stroke="#E5484D" stroke-width="4" stroke-linecap="round"/>
+  <path d="M22 54h20" fill="none" stroke="#E5484D" stroke-width="2.5" stroke-linecap="round" opacity=".55"/></svg>
+  <text x="318" y="252" font-family="Georgia, 'Times New Roman', serif" font-size="156" font-weight="700" letter-spacing="-3" fill="#0D1110">Alicerce</text>
+  <text x="322" y="312" font-family="Segoe UI, sans-serif" font-size="36" fill="#3c3a33">O alicerce de cada site em PHP.</text>
+  <line x1="96" y1="420" x2="1184" y2="420" stroke="#0D1110" stroke-opacity="0.2"/>
+  <text x="96" y="476" font-family="Segoe UI, sans-serif" font-size="24" fill="#5c5749">PHP 8 · Bootstrap 5 · jQuery 4 · Sass · esbuild</text>
+  <text x="96" y="518" font-family="Consolas, monospace" font-size="22" fill="#0D1110">github.com/gabTaves/alicerce</text>
+  <rect x="994" y="448" width="54" height="54" rx="12" fill="#22C55E"/>
+  <rect x="1062" y="448" width="54" height="54" rx="12" fill="#0D1110"/>
+  <rect x="1130" y="448" width="54" height="54" rx="12" fill="#E5484D"/>
+  <text x="994" y="526" font-family="Consolas, monospace" font-size="13" fill="#6b6657">#22C55E</text>
+  <text x="1062" y="526" font-family="Consolas, monospace" font-size="13" fill="#6b6657">#0D1110</text>
+  <text x="1130" y="526" font-family="Consolas, monospace" font-size="13" fill="#6b6657">#E5484D</text>
+</svg>

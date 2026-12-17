@@ -1,0 +1,18 @@
+node_modules
+.sass-cache
+# credenciais, dados e backups locais
+ftpsync.settings
+sftp-config.json
+.env
+data/config.php
+*.sql
+error_log
+_backup/
+vendor/
+# conteúdo do painel
+dados/
+uploads/
+# pacotes para o servidor (npm run pacote)
+dist/
+# notas locais de quem trabalha no projeto
+AGENTS.md

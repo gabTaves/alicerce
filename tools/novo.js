@@ -4,12 +4,13 @@
 // Com o painel para o cliente editar o conteúdo: --painel s
 // Só alguns blocos: --blocos banner,contato,mapa (sem isso, todos)
 // Opcional: --destino C:/Projetos/M (sem isso, usa a letra inicial da pasta em C:/Projetos)
-import { copyFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, rm, writeFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline';
 import { spawnSync } from 'node:child_process';
 import { basename, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { copiarAlicerce, existe, lerSeExistir, mudar, paraPhp, raiz } from './arquivos.js';
-import { ignorarNoFtp, instalarPainel, mostrarNaInicial } from './painel.js';
+import { gravarModulos, ignorarNoFtp, instalarPainel, mostrarNaInicial } from './painel.js';
 
 // Os blocos que o site pode levar. O campo do formulário (inc/blocos/campo.php) vai sempre
 const BLOCOS = ['banner', 'galeria', 'agenda', 'contato', 'redes', 'whatsapp', 'mapa', 'popup'];
@@ -25,15 +26,23 @@ const INSTALACAO = [
     'npm run build',
 ];
 
-const site = await perguntarTudo();
-await conferir(site);
-await copiarAlicerce(site.destino);
-await preencher(site);
-const temFtp = await criarFtpSemSenha(site.destino);
-if (site.painel) await porPainel(site, temFtp);
-await tirarBlocos(site);
-const falhas = INSTALACAO.filter((comando) => !rodar(comando, site.destino));
-mostrarProximosPassos(site, falhas);
+const chamadoDireto = resolve(process.argv[1] || '') === fileURLToPath(import.meta.url); // e não pelos testes
+if (chamadoDireto) await criarSite();
+
+async function criarSite() {
+    const site = await perguntarTudo();
+    await conferir(site);
+    await copiarAlicerce(site.destino);
+    await preencher(site);
+    const temFtp = await criarFtpSemSenha(site.destino);
+    if (site.painel) await porPainel(site, temFtp);
+    await tirarBlocos(site);
+    if (site.painel && !(await gravarModulos(site.destino))) {
+        console.log("Atenção: escreva a lista 'modulos' no cms/config.php, com os módulos de cms/modulos/.");
+    }
+    const falhas = INSTALACAO.filter((comando) => !rodar(comando, site.destino));
+    mostrarProximosPassos(site, falhas);
+}
 
 function sair(mensagem) {
     console.error(`\n${mensagem}`);
@@ -98,18 +107,24 @@ async function conferir({ url, destino, blocos }) {
     if (await existe(destino)) sair(`A pasta ${destino} já existe. Nada foi alterado.`);
 }
 
-/** Põe o nome e o endereço do site nos arquivos copiados. */
-async function preencher({ destino, pasta, nome, url }) {
+/**
+ * Põe o nome e o endereço do site nos arquivos copiados. O site começa na versão 1.0.0, e o campo "alicerce" do
+ * package.json guarda de qual versão do Alicerce ele nasceu, para saber depois quais melhorias faltam nele.
+ */
+export async function preencher({ destino, pasta, nome, url }) {
     await mudar(join(destino, 'inc/site.php'), (texto) =>
         texto
             .replace("'nome' => 'Projeto'", () => `'nome' => '${paraPhp(nome)}'`)
             .replace("'url' => ''", () => `'url' => '${paraPhp(url)}'`),
     );
+    const { version: versaoDoAlicerce } = JSON.parse(await readFile(join(raiz, 'package.json'), 'utf8'));
     await mudarJson(join(destino, 'package.json'), (pacote) => {
-        Object.assign(pacote, { name: pasta, version: '1.0.0' });
-        delete pacote.scripts.novo;
-        delete pacote.scripts.painel;
-        delete pacote.scripts['testar:painel'];
+        for (const soDoAlicerce of ['novo', 'painel', 'testar:painel', 'testar:ferramentas']) {
+            delete pacote.scripts[soDoAlicerce];
+        }
+        delete pacote.name;
+        delete pacote.version;
+        return { name: pasta, version: '1.0.0', alicerce: versaoDoAlicerce, ...pacote }; // o "alicerce" logo depois
     });
     await mudarJson(join(destino, 'package-lock.json'), (trava) => {
         Object.assign(trava, { name: pasta, version: '1.0.0' });
@@ -125,7 +140,7 @@ async function preencher({ destino, pasta, nome, url }) {
             .replace(/^## O que vem pronto\r?\n[\s\S]*?(?=^## Sumário\r?\n)/m, '')
             .replace(/^## Sumário\r?\n[\s\S]*?(?=^## Requisitos\r?\n)/m, '')
             .replace(/## Começar um site novo[\s\S]*?(?=## Comandos)/, '')
-            .replace(/^.*npm run (novo|painel|testar:painel).*\r?\n/gm, '')
+            .replace(/^.*npm run (novo|painel|testar:painel|testar:ferramentas).*\r?\n/gm, '')
             .replace(/^\| `docs\/marca\/`.*\r?\n/m, '')
             .replace(
                 /^### Green Panel \(opcional\)\r?\n[\s\S]*?(?=^- Nas páginas, chame os blocos sem dados:)/m,
@@ -137,11 +152,12 @@ async function preencher({ destino, pasta, nome, url }) {
     await copyFile(join(raiz, 'mail/.env.example'), join(destino, 'mail/.env'));
 }
 
+/** comoFica muda os dados ou devolve outros no lugar. */
 async function mudarJson(caminho, comoFica) {
     await mudar(caminho, (texto) => {
         const dados = JSON.parse(texto);
-        comoFica(dados);
-        return `${JSON.stringify(dados, null, 2)}\n`;
+        const novos = comoFica(dados) ?? dados;
+        return `${JSON.stringify(novos, null, 2)}\n`;
     });
 }
 
@@ -167,7 +183,7 @@ async function porPainel({ destino, nome, url }, temFtp) {
  * Tira os blocos que o site não vai usar: o PHP, o estilo, a linha deles nas páginas e, com o painel, o módulo.
  * Um módulo só sai quando nenhum bloco escolhido lê dele, como o contato, que também serve às redes.
  */
-async function tirarBlocos({ destino, blocos, painel }) {
+export async function tirarBlocos({ destino, blocos, painel }) {
     const fora = BLOCOS.filter((bloco) => !blocos.includes(bloco));
     for (const bloco of fora) {
         await rm(join(destino, `inc/blocos/${bloco}.php`), { force: true });

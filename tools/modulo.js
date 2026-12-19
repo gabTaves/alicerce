@@ -48,7 +48,30 @@ async function criar(modulo, temPainel) {
         await writeFile(join(raiz, caminho), texto);
     }
     await mudar(join(raiz, 'css/_blocos.scss'), (texto) => `${texto}@import 'blocos/${modulo.slug}';\n`);
-    await mostrarProximosPassos(modulo, Object.keys(arquivos), temPainel);
+    const naLista = temPainel && (await acrescentarNaLista(modulo.slug));
+    mostrarProximosPassos(modulo, Object.keys(arquivos), { temPainel, naLista });
+}
+
+/**
+ * Com a lista 'modulos' no cms/config.php, só os módulos dela aparecem: o novo entra no fim, que é o fim do menu.
+ * Devolve false quando o site não tem a lista, e aí valem todos os de cms/modulos/.
+ */
+async function acrescentarNaLista(slug) {
+    const config = await lerSeExistir(join(raiz, 'cms/config.php'));
+    const lista = config.match(/^( *)'modulos' => \[([^\]]*)\]/m);
+    if (!lista) return false;
+    const [inteira, recuo, itens] = lista;
+    const anteriores = itens.trim().replace(/,$/, '');
+    let comONovo;
+    if (itens.includes('\n')) {
+        // um por linha, cada um com vírgula, como no modelo do npm run novo
+        const linhas = anteriores ? `\n${recuo}    ${anteriores},` : '';
+        comONovo = `${recuo}'modulos' => [${linhas}\n${recuo}    '${slug}',\n${recuo}]`;
+    } else {
+        comONovo = `${recuo}'modulos' => [${[anteriores, `'${slug}'`].filter(Boolean).join(', ')}]`;
+    }
+    await mudar(join(raiz, 'cms/config.php'), (texto) => texto.replace(inteira, () => comONovo));
+    return true;
 }
 
 function bloco({ slug, nome }) {
@@ -166,7 +189,7 @@ function escapar(texto) {
     return texto.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
 }
 
-async function mostrarProximosPassos({ slug }, arquivos, temPainel) {
+function mostrarProximosPassos({ slug }, arquivos, { temPainel, naLista }) {
     console.log(`Criado:\n  ${[...arquivos, 'css/_blocos.scss (o @import do estilo, no fim)'].join('\n  ')}`);
     const passos = [
         `Na página, escreva <?php bloco('${slug}'); ?>`,
@@ -174,8 +197,7 @@ async function mostrarProximosPassos({ slug }, arquivos, temPainel) {
     ];
     if (temPainel) {
         passos.push('Abra cms/admin/: a tabela é criada nessa hora, e o módulo aparece no menu');
-        const config = await lerSeExistir(join(raiz, 'cms/config.php'));
-        if (/^\s*'modulos' =>/m.test(config)) passos.push(`Acrescente '${slug}' na linha 'modulos' do cms/config.php`);
+        if (naLista) passos.push(`O '${slug}' entrou no fim da lista 'modulos' do cms/config.php: mude a ordem lá`);
         passos.push(`Se o bloco não ficar na página inicial, indique a página em 'paginas', no cms/config.php`);
     }
     console.log(`\nPróximos passos:\n${passos.map((passo, i) => `  ${i + 1}. ${passo}`).join('\n')}`);

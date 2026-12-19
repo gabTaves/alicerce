@@ -1,5 +1,23 @@
 # Mudanças
 
+## 4.1.0 - 2026-12-18
+
+- **Módulos tirados não voltam:** o `npm run novo` grava no `cms/config.php` do site a lista `'modulos'`, com os
+  módulos que ficaram, na ordem padrão. Ao atualizar um site que já tem o painel, o `npm run painel` copia só os
+  módulos padrão que o site tem em `cms/modulos/`. Antes, copiava a pasta inteira, e sem a lista valiam todos: um
+  módulo tirado voltava ao menu. Na instalação nova continua copiando todos, e o novo tira os de fora.
+- **Versão fechada:** o `npm run painel` só instala o Green Panel com o git limpo e o commit atual na tag
+  `v` + `Config::VERSAO`, e recusa voltar para uma versão mais antiga que a do site. O `npm run testar:painel`
+  usa a pasta de trabalho, com a opção `versaoFechada: false` de `instalarPainel()`, que só existe para os testes.
+- **Versão do Alicerce no site:** o `package.json` do site novo continua na versão `1.0.0` e ganha
+  `"alicerce": "4.1.0"`.
+- O `npm run modulo` acrescenta o módulo novo no fim da lista `'modulos'`, quando o site tem uma.
+- O `npm run pacote`, num site com o painel, lembra no fim: "Depois de subir, abra /cms/admin/ para o painel
+  atualizar o banco."
+- **Testes:** `npm run testar:ferramentas` testa o novo, o painel, o modulo e o pacote numa cópia temporária, sem o
+  Apache. O `novo.js` só cria um site quando é chamado direto, e os testes usam `preencher()` e `tirarBlocos()`.
+- Par compatível: Green Panel 0.18.0.
+
 ## 4.0.0 - 2026-12-17
 
 - **Nome e marca:** o projeto passou a se chamar **Alicerce** — o alicerce de cada site em PHP. O símbolo, as

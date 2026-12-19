@@ -29,6 +29,8 @@ for (const nome of [...PASTAS, ...ARQUIVOS]) {
 if (primeira) levarConteudo();
 
 console.log(`Pronto para enviar: ${destino}${primeira ? ' (primeira subida, com o conteúdo do painel)' : ''}`);
+// As tabelas de uma versão nova do painel só mudam quando alguém abre o painel no servidor
+if (PASTAS.includes('cms')) console.log('Depois de subir, abra /cms/admin/ para o painel atualizar o banco.');
 
 /** Só na primeira vez. Depois, o conteúdo é o do servidor, e enviar este apagaria o que foi editado lá. */
 function levarConteudo() {

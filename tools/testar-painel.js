@@ -49,7 +49,8 @@ async function montarSite() {
     await copiarAlicerce(site);
     await cp(join(raiz, 'vendor'), join(site, 'vendor'), { recursive: true });
     await copyFile(join(raiz, 'img/exemplo.jpg'), join(site, 'img/exemplo-do-teste.jpg'));
-    await instalarPainel(site, { nome: 'Site de teste' });
+    // O teste usa o painel como está na pasta de trabalho, que pode ainda não ter commit nem tag
+    await instalarPainel(site, { nome: 'Site de teste', versaoFechada: false });
     await mostrarNaInicial(site);
     rodar('node', ['tools/modulo.js', 'depoimentos', '--singular', 'depoimento'], site);
     await mudar(join(site, 'index.php'), (texto) =>

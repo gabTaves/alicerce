@@ -1,6 +1,6 @@
 {
   "name": "alicerce",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "O alicerce de cada site em PHP.",
   "license": "MIT",
   "private": true,
@@ -22,6 +22,7 @@
     "test": "npm run test:unidade && node tools/testar.js",
     "test:unidade": "php tools/unidade.php",
     "testar:painel": "node tools/testar-painel.js",
+    "testar:ferramentas": "node tools/testar-ferramentas.js",
     "lint:js": "eslint -c tools/eslint.config.js .",
     "lint:css": "stylelint \"css/**/*.{scss,css}\"",
     "lint:formato": "prettier --check \"js/**/*.js\" \"css/**/*.{scss,css}\" \"tools/*.{js,cjs}\" package.json composer.json \"!**/*.min.*\"",

@@ -30,6 +30,7 @@ const FORA = [
     'tools/novo.js',
     'tools/painel.js',
     'tools/testar-painel.js',
+    'tools/testar-ferramentas.js',
     'tools/testar-envio.js',
     'tools/testar-editor.js',
     'tools/encher.php',

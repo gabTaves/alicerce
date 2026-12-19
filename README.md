@@ -6,7 +6,7 @@
 
 O alicerce de cada site em PHP.
 
-Versão atual: 4.0.0. Foi testada com o Green Panel 0.17.1.
+Versão atual: 4.1.0. Foi testada com o Green Panel 0.18.0.
 
 Base para sites em PHP com Bootstrap 5, jQuery, Swiper (carrossel), GLightbox (galeria) e Font Awesome.
 
@@ -57,6 +57,8 @@ npm run novo
 
 O comando pergunta o nome da pasta, onde criar, o nome do site, o endereço, se leva o painel e quais blocos o site usa (banner, galeria, agenda, contato, redes, WhatsApp, mapa e pop-up). Os blocos que ficarem de fora saem com o estilo, a linha deles nas páginas e o módulo do painel. Ele copia o Alicerce sem senhas nem backups, instala os pacotes, faz o primeiro build e mostra o que falta preencher. Se a pasta já existir, ele para sem mexer em nada.
 
+O `package.json` do site novo começa na versão `1.0.0`, que é a do site, e ganha o campo `"alicerce": "4.1.0"`, com a versão do Alicerce de onde ele nasceu. O site não se atualiza sozinho: o campo diz quais mudanças do [tools/CHANGELOG.md](tools/CHANGELOG.md) ele ainda não tem, para trazer à mão as que valerem a pena. Com o painel, a lista `'modulos'` do `cms/config.php` já sai com os módulos que ficaram.
+
 ## Trocar a versão do Node
 
 Os sites antigos, com Grunt, precisam do Node 16, e este projeto, do 26. Só uma versão fica ligada por vez, e a troca vale para o computador todo:
@@ -79,7 +81,8 @@ Para saber qual está ligada, `node -v`. Se esquecer, `npm run dev` e `npm run b
 | `npm run build` | Gera os arquivos para publicar, copia as fontes e cria as imagens `.webp` |
 | `npm test` | Roda os testes de unidade (`tools/unidade.php`), abre o site no Edge ou no Chrome e confere páginas, menu, formulário, 404 e bloqueios. Precisa do Apache ligado |
 | `npm run testar:painel` | Só no Alicerce, com o Green Panel ao lado: monta um site temporário com o painel e testa os dois juntos, com o envio do formulário e o JavaScript do painel |
-| `npm run pacote` | Faz o build e monta em `dist/` só o que vai para o servidor. `-- --primeira` leva também o conteúdo do painel e já sobe em manutenção |
+| `npm run testar:ferramentas` | Só no Alicerce: testa o `npm run novo`, o `npm run painel`, o `npm run modulo` e o `npm run pacote` numa cópia temporária, sem o Apache |
+| `npm run pacote` | Faz o build e monta em `dist/` só o que vai para o servidor. `-- --primeira` leva também o conteúdo do painel e já sobe em manutenção. Com o painel, lembra de abrir `/cms/admin/` depois de subir |
 | `npm run lint` | Verifica JS, SCSS, formatação e PHP, sem mudar nada |
 | `npm run format` | Corrige a formatação |
 
@@ -200,10 +203,17 @@ npm run painel -- --site C:/Projetos/M/site
 - **Site novo:** `npm run novo` pergunta se leva o painel. Respondendo `s`, ele copia `cms/` e já põe
   os blocos na página inicial.
 - **Site que já existe:** `npm run painel -- --site C:/Projetos/M/site`.
-- **Atualizar:** é o mesmo comando. O conteúdo, os módulos próprios e o `cms/config.php` ficam como estão.
+- **Atualizar:** é o mesmo comando. O conteúdo, os módulos próprios e o `cms/config.php` ficam como estão, e só
+  os módulos padrão que o site já tem são atualizados: um módulo que o site tirou não volta. Depois de subir, abra
+  `/cms/admin/` no servidor: é nessa hora que o painel copia o banco e atualiza as tabelas.
+
+**Só uma versão fechada.** O comando instala o painel só quando a pasta dele está com o git limpo e numa tag igual
+à versão de `cms/nucleo/Config.php` (`v0.18.0`, por exemplo). Assim, uma mudança pela metade no Green Panel não
+chega a um cliente. Ele também recusa voltar para uma versão mais antiga que a do site. Se parar, faça o commit e a
+tag no Green Panel, ou `git checkout v0.18.0` lá, e rode de novo.
 
 O que o comando faz: copia `cms/` e o `LICENSE` do Green Panel; na primeira vez, preenche
-`cms/config.php` com o nome do site e acrescenta as linhas `CMS_*` no `mail/.env` e no
+`cms/config.php` com o nome do site (o `npm run novo` grava também a lista `'modulos'`) e acrescenta as linhas `CMS_*` no `mail/.env` e no
 `mail/.env.example`; põe `dados/` e `uploads/` no `.gitignore` e no `ignore` do `ftpsync.settings`.
 No site novo, `npm run novo` também põe `bloco('banner')`, `bloco('galeria')`, `bloco('agenda')` e
 `bloco('popup')` na página inicial.
@@ -296,7 +306,7 @@ OFL 1.1. Os textos de cada licença estão nos pacotes em `node_modules/` depois
 
 ## Contribuir
 
-O [CONTRIBUTING.md](CONTRIBUTING.md) diz como preparar o computador, as regras, os testes e como numerar as versões, que têm tags no git, como `v4.0.0`. Para uma falha de segurança, veja o [SECURITY.md](SECURITY.md).
+O [CONTRIBUTING.md](CONTRIBUTING.md) diz como preparar o computador, as regras, os testes e como numerar as versões, que têm tags no git, como `v4.1.0`. Para uma falha de segurança, veja o [SECURITY.md](SECURITY.md).
 
 ## Trocas em relação à versão 1
 

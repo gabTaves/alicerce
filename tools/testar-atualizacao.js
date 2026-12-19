@@ -23,15 +23,11 @@ export async function testarAtualizacao(teste) {
 
 /** Um arquivo de cms/ mudado ou a mais no site para a atualização, dizendo qual. */
 async function testarMudancaAMao({ painel, site, conferir, recusa }) {
-    const bloco = join(site, 'cms/modulos/banner/site.php');
+    const bloco = join(site, 'cms/exemplos/banner.php');
     await writeFile(bloco, 'mudado no site');
-    await recusa(
-        'para se um arquivo de cms/ foi mudado à mão',
-        () => instalarPainel(site),
-        'cms/modulos/banner/site.php',
-    );
+    await recusa('para se um arquivo de cms/ foi mudado à mão', () => instalarPainel(site), 'cms/exemplos/banner.php');
     conferir('e não muda nada', (await readFile(bloco, 'utf8')) === 'mudado no site');
-    await cp(join(painel, 'cms/modulos/banner/site.php'), bloco);
+    await cp(join(painel, 'cms/exemplos/banner.php'), bloco);
     await writeFile(join(site, 'cms/meu.php'), '<?php');
     await recusa('e se tem um arquivo a mais', () => instalarPainel(site), 'cms/meu.php (a mais)');
     await rm(join(site, 'cms/meu.php'));

@@ -11,11 +11,10 @@ import { basename, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { copiarAlicerce, existe, lerSeExistir, mudar, paraPhp, raiz } from './arquivos.js';
 import { gravarModulos, ignorarNoFtp, instalarPainel, modulosDoSite, mostrarNaInicial } from './painel.js';
+import { moduloDoBloco } from './painel-site.js';
 
 // Os blocos que o site pode levar. O campo do formulário (inc/blocos/campo.php) vai sempre
 const BLOCOS = ['banner', 'galeria', 'agenda', 'contato', 'redes', 'whatsapp', 'mapa', 'popup'];
-// O módulo do painel que cada bloco lê, quando não é o de mesmo nome (o mesmo de inc/painel.php)
-const MODULO_DO_BLOCO = { redes: 'contato', whatsapp: 'contato' };
 // As páginas que já chamam blocos: a linha do bloco que ficar de fora sai delas
 const PAGINAS_COM_BLOCOS = ['index.php', 'contato.php', 'footer.php'];
 
@@ -192,8 +191,9 @@ export async function tirarBlocos({ destino, blocos, painel }) {
         }
     }
     if (!painel) return [];
-    const modulosUsados = new Set(blocos.map((bloco) => MODULO_DO_BLOCO[bloco] ?? bloco));
-    const modulosFora = new Set(fora.map((bloco) => MODULO_DO_BLOCO[bloco] ?? bloco));
+    const modulo = await moduloDoBloco(destino); // o painel já está no site: a lista vem da ponte dele
+    const modulosUsados = new Set(blocos.map(modulo));
+    const modulosFora = new Set(fora.map(modulo));
     return (await modulosDoSite(destino)).filter((modulo) => modulosUsados.has(modulo) || !modulosFora.has(modulo));
 }
 

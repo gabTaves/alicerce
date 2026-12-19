@@ -8,6 +8,7 @@ import { dirname, join } from 'node:path';
 import { copiarAlicerce, existe, raiz } from './arquivos.js';
 import { preencher, readmeDoSite, tirarBlocos } from './novo.js';
 import { testarAtualizacao } from './testar-atualizacao.js';
+import { testarPonte } from './testar-ponte.js';
 import {
     compararVersoes,
     conferirVersaoFechada,
@@ -32,6 +33,8 @@ try {
     await testarVersaoFechada();
     console.log('\nSite novo, com só alguns blocos');
     await testarSiteNovo();
+    console.log('\nPonte com o painel e contrato');
+    await testarPonte({ pasta, site, conferir, recusa });
     console.log('\nAtualizar o painel');
     await testarAtualizacao({ painel, site, versao, conferir, recusa });
     console.log('\nREADME do site');

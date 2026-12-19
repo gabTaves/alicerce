@@ -17,6 +17,19 @@ const INICIO_COM_PAINEL = `
     <?php bloco('popup'); ?>
 </main>`;
 
+/**
+ * O módulo do painel que cada bloco lê: o de mesmo nome ou, nos de MODULO_DO_BLOCO da ponte cms/alicerce.php,
+ * outro. A lista fica só lá; aqui ela é lida do arquivo, sem rodar o PHP.
+ */
+export async function moduloDoBloco(site) {
+    const ponte = await lerSeExistir(join(site, 'cms/alicerce.php'));
+    const lista = ponte.match(/const MODULO_DO_BLOCO = \[([^\]]*)\]/)?.[1] ?? '';
+    const pares = Object.fromEntries(
+        [...lista.matchAll(/'(\w+)' => '(\w+)'/g)].map(([, bloco, modulo]) => [bloco, modulo]),
+    );
+    return (bloco) => pares[bloco] ?? bloco;
+}
+
 /** O config.php do site: inc/painel/config.php ou, num site de antes do Green Panel 0.20.0, cms/config.php. */
 export async function configDoSite(site) {
     const novo = join(site, DO_SITE, 'config.php');

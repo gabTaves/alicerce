@@ -9,7 +9,7 @@
 <!-- só no Alicerce -->
 O alicerce de cada site em PHP.
 
-Versão atual: 4.3.1. Foi testada com o Green Panel 0.20.0.
+Versão atual: 5.0.0. Foi testada com o Green Panel 0.21.0.
 <!-- fim: só no Alicerce -->
 
 Base para sites em PHP com Bootstrap 5, jQuery, Swiper (carrossel), GLightbox (galeria) e Font Awesome.
@@ -66,7 +66,7 @@ npm run novo
 
 O comando pergunta o nome da pasta, onde criar, o nome do site, o endereço, se leva o painel e quais blocos o site usa (banner, galeria, agenda, contato, redes, WhatsApp, mapa e pop-up). Os blocos que ficarem de fora saem com o estilo, a linha deles nas páginas e o módulo do painel. Ele copia o Alicerce sem senhas nem backups, instala os pacotes, faz o primeiro build e mostra o que falta preencher. Se a pasta já existir, ele para sem mexer em nada.
 
-O `package.json` do site novo começa na versão `1.0.0`, que é a do site, e ganha o campo `"alicerce": "4.3.1"`, com a versão do Alicerce de onde ele nasceu. O site não se atualiza sozinho: o campo diz quais mudanças do [tools/CHANGELOG.md](tools/CHANGELOG.md) ele ainda não tem, para trazer à mão as que valerem a pena. Com o painel, a lista `'modulos'` do `inc/painel/config.php` já sai com os módulos que ficaram.
+O `package.json` do site novo começa na versão `1.0.0`, que é a do site, e ganha o campo `"alicerce": "5.0.0"`, com a versão do Alicerce de onde ele nasceu. O site não se atualiza sozinho: o campo diz quais mudanças do [tools/CHANGELOG.md](tools/CHANGELOG.md) ele ainda não tem, para trazer à mão as que valerem a pena. Com o painel, a lista `'modulos'` do `inc/painel/config.php` já sai com os módulos que ficaram.
 <!-- fim: só no Alicerce -->
 
 ## Trocar a versão do Node
@@ -255,6 +255,23 @@ O que o comando faz: copia `cms/` e o `LICENSE` do Green Panel; na primeira vez,
 `mail/.env.example`; põe `dados/` e `uploads/` no `.gitignore` e no `ignore` do `ftpsync.settings`.
 No site novo, `npm run novo` também põe `bloco('banner')`, `bloco('galeria')`, `bloco('agenda')` e
 `bloco('popup')` na página inicial.
+
+**A ponte com o painel.** Tudo o que o site sabe do painel passa pelas funções `doPainel()`, `comPainel()`,
+`naPrevia()`, `marca()`, `comMarca()`, `enderecoDoEnv()` e `identidadeDoPainel()`. Com o painel, elas vêm da
+ponte `cms/alicerce.php`, que ele traz; sem ele, de `inc/sem-painel.php`, que devolve tudo vazio. O
+`inc/painel.php` só escolhe uma das duas e diz o contrato que o site espera do painel (`CONTRATO_DO_PAINEL`).
+Se o painel não cumpre esse contrato, o `npm run painel` recusa instalar, e o site mostra um aviso no
+computador de desenvolvimento (no servidor, ele vai para o registro de erros).
+
+| Alicerce | Green Panel | Contrato | Como o site fala com o painel |
+| --- | --- | --- | --- |
+| 5.0 ou mais novo | 0.21 ou mais novo | 2 | pela ponte `cms/alicerce.php`, que o `inc/painel.php` carrega |
+| 4.0 a 4.3 | 0.17 a 0.20 | 1 | o `inc/painel.php` do site usa as classes do painel direto |
+| 4.0 a 4.3 | 0.21 ou mais novo | 1 | também funciona: o painel ainda cumpre o contrato 1 |
+| 5.0 ou mais novo | 0.20 ou mais antigo | — | não funciona: o `npm run painel` recusa, e o site avisa |
+
+Para trazer um site do Alicerce 4 para o 5, veja [docs/atualizar-do-4-para-o-5.md](docs/atualizar-do-4-para-o-5.md):
+o `npm run painel` já faz a troca sozinho quando o site não mudou os arquivos da ponte.
 
 Com a pasta `cms/` no lugar, `inc/painel.php` passa a carregar o painel: `bloco('banner')` sem dados lê
 o que foi publicado, e `cmsPagina()` e `cmsSeo()` leem os textos e o SEO de **Páginas**. O painel abre

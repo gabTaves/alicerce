@@ -1,6 +1,6 @@
 {
   "name": "alicerce",
-  "version": "4.3.1",
+  "version": "5.0.0",
   "description": "O alicerce de cada site em PHP.",
   "license": "MIT",
   "private": true,

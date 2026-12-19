@@ -1,5 +1,25 @@
 # Mudanças
 
+## 5.0.0 - 2026-12-19
+
+O site passa a falar com o Green Panel por uma ponte. O resto do site não muda.
+
+- **Contrato 2:** `inc/painel.php` ficou só escolhendo a ponte e dizendo que este site espera o contrato 2 do
+  painel. Com o painel 0.21.0, ele carrega `cms/alicerce.php`, que traz `doPainel()`, `comPainel()`,
+  `naPrevia()`, `marca()`, `comMarca()`, `enderecoDoEnv()` e `identidadeDoPainel()`. Sem o painel, as mesmas
+  funções vêm de `inc/sem-painel.php` e devolvem vazio.
+- **Identidade do site:** `inc/identidade.php` ficou sem `iconesDoPainel()` e `identidadeDoPainel()`; os
+  `<link>` prontos vêm da ponte, e `identidadeDoSite()` usa os ícones do site quando não há ícone publicado.
+- **Blocos dos módulos:** o `site.php` dos módulos padrão saiu do painel; o HTML de exemplo agora fica em
+  `cms/exemplos/` (veja o README do painel). No Alicerce, `bloco()` continua igual.
+- **`npm run painel`:** confere o contrato antes de mudar qualquer coisa. Num site do Alicerce 4, se
+  `inc/painel.php`, `inc/identidade.php` e `tools/unidade.php` (quando existem) forem iguais aos de alguma tag
+  4.x, troca os três e acrescenta `inc/sem-painel.php`; se algum foi mudado no site, não troca nenhum e diz
+  quais foram, com o caminho para o guia. O `npm run novo` também lê a lista de módulos da ponte.
+- **Guia:** `docs/atualizar-do-4-para-o-5.md` e a tabela de compatibilidade no README.
+- **Testes:** `npm run testar:ferramentas` confere a ponte, os contratos, a troca de um site 4.x e as funções
+  sem o painel. `npm run test:unidade` usa `inc/sem-painel.php`.
+
 ## 4.3.1 - 2026-12-19
 
 Correção achada ao converter a demo e a NOVA para o Green Panel 0.20.0.

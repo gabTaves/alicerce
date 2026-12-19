@@ -6,6 +6,13 @@ declare(strict_types=1);
 
 date_default_timezone_set('America/Sao_Paulo');
 
+// Erros aparecem na tela só no computador de desenvolvimento. Antes dos require: o aviso do contrato do painel,
+// em inc/painel.php, também é um erro
+$local = in_array($_SERVER['SERVER_NAME'] ?? '', ['localhost', '127.0.0.1'], true)
+    && in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
+ini_set('display_errors', $local ? '1' : '0');
+error_reporting(E_ALL);
+
 require_once __DIR__ . '/html.php';
 require_once __DIR__ . '/pagina.php';
 require_once __DIR__ . '/identidade.php';
@@ -14,12 +21,6 @@ require_once __DIR__ . '/foto.php';
 require_once __DIR__ . '/mapa.php';
 require_once __DIR__ . '/blocos.php';
 require_once __DIR__ . '/painel.php';
-
-// Erros aparecem na tela só no computador de desenvolvimento
-$local = in_array($_SERVER['SERVER_NAME'] ?? '', ['localhost', '127.0.0.1'], true)
-    && in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
-ini_set('display_errors', $local ? '1' : '0');
-error_reporting(E_ALL);
 
 // Página atual a partir da raiz do site, sem .php. Ex.: contato ou servicos/index
 $raizDoSite = str_replace('\\', '/', dirname(__DIR__));

@@ -38,7 +38,7 @@ O que acontece quando o cliente clica em **Publicar** num banner:
 | 7 | `cms/nucleo/Banco.php` | O único lugar que fala com o SQLite ou o MySQL. As tabelas ficam em `Esquema.php` |
 | 8 | `cms/nucleo/Resposta.php` | Manda o navegador para a lista. Por isso recarregar a página não salva de novo |
 
-E na volta, quando um visitante abre o site: `bloco('banner')` → `doPainel()` em `inc/painel.php` → `Site::dados()` → `Itens::noSite()`, que só devolve o que foi publicado.
+E na volta, quando um visitante abre o site: `bloco('banner')` → `doPainel()` na ponte `cms/alicerce.php` → `Site::dados()` → `Itens::noSite()`, que só devolve o que foi publicado.
 
 ## Ordem de leitura
 
@@ -49,7 +49,8 @@ Do mais simples para o mais difícil. Pare quando quiser: cada etapa já serve s
 1. `contato.php` e `inc/site.php`: uma página e os dados dela.
 2. `inc/html.php`: as funções pequenas que todo o resto usa, como `e()` e `atributos()`.
 3. `inc/blocos/contato.php` e depois `inc/blocos/banner.php`: o mesmo formato, do simples ao completo.
-4. `inc/blocos.php` e `inc/painel.php`: como um bloco acha os dados.
+4. `inc/blocos.php`, `inc/painel.php` e `inc/sem-painel.php`: como um bloco acha os dados, com e sem o painel. A
+   ponte com o painel, `cms/alicerce.php`, fica no Green Panel.
 5. `js/blocos.js`: o comportamento do banner e do pop-up.
 6. `mail/mail-contato.php`: o envio do formulário, com as proteções contra spam.
 

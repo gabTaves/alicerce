@@ -6,8 +6,8 @@
  *   npm run test:unidade
  *
  * Cada confere() compara o que a função devolveu com o esperado. Para testar uma função nova, acrescente uma linha
- * no grupo dela, ou um grupo novo com titulo(). O painel não é carregado: as funções de inc/ que dependem dele
- * seguem o caminho de quando ele não existe. O mesmo arquivo existe no site da NOVA studio, com mais grupos.
+ * no grupo dela, ou um grupo novo com titulo(). O painel não é carregado: valem as funções de
+ * inc/sem-painel.php. O mesmo arquivo existe no site da NOVA studio, com mais grupos.
  */
 
 declare(strict_types=1);
@@ -16,6 +16,7 @@ define('SITE_BASE', '/');
 require __DIR__ . '/../inc/html.php';
 require __DIR__ . '/../inc/pagina.php';
 require __DIR__ . '/../inc/identidade.php';
+require __DIR__ . '/../inc/sem-painel.php';
 
 /** Quantos confere() deram errado até agora. Com $mais, soma um. */
 function erros(bool $mais = false): int
@@ -116,23 +117,15 @@ confere('e nada de trechos', ['head' => '', 'fim' => '', 'nonce' => ''], $semCon
 confere('no ar, vale o Google de inc/site.php', 'G-SITE', integracoesDaPagina($loja, true)['google']);
 
 titulo('Identidade do site (inc/identidade.php)');
-$semPainel = identidadeDoSite(null);
+$semPainel = identidadeDoSite(identidadeDoPainel());
 $doSite = array_column($semPainel['icones'], 'href');
 confere('sem o painel, os ícones do site', ['/favicon.ico', '/img/favicon.svg'], $doSite);
 confere('e nenhuma imagem a mais', null, $semPainel['imagem']);
-$vazia = identidadeDoSite(['nome' => '', 'icones' => [], 'favicon' => '', 'imagem' => null]);
+$vazia = identidadeDoSite(['icones' => [], 'imagem' => null, 'nome' => '']);
 confere('com o painel, sem ícone publicado, também', $semPainel, $vazia);
-$publicada = identidadeDoSite([
-    'nome' => 'Loja',
-    'icones' => [32 => '/u/i-32.png', 180 => '/u/i-180.png', 192 => '/u/i-192.png', 512 => '/u/i-512.png'],
-    'favicon' => '/u/favicon.ico',
-    'imagem' => ['src' => '/u/compartilhar.jpg'],
-]);
-confere('com o ícone publicado, o .ico, o de 192 e o do iPhone', [
-    ['rel' => 'icon', 'href' => '/u/favicon.ico', 'sizes' => '32x32'],
-    ['rel' => 'icon', 'href' => '/u/i-192.png', 'sizes' => '192x192', 'type' => 'image/png'],
-    ['rel' => 'apple-touch-icon', 'href' => '/u/i-180.png'],
-], $publicada['icones']);
+$doIcone = [['rel' => 'icon', 'href' => '/u/favicon.ico', 'sizes' => '32x32']];
+$publicada = identidadeDoSite(['icones' => $doIcone, 'imagem' => '/u/compartilhar.jpg', 'nome' => 'Loja']);
+confere('com o ícone publicado, os do painel', $doIcone, $publicada['icones']);
 confere('o nome curto vai junto', 'Loja', $publicada['nome']);
 $comImagemDoSite = ['imagemDoSite' => $publicada['imagem']] + $contato;
 $imagemDoPainel = seoDaPaginaAtual($comImagemDoSite, $loja, false)['imagem'];

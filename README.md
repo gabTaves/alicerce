@@ -9,7 +9,7 @@
 <!-- só no Alicerce -->
 O alicerce de cada site em PHP.
 
-Versão atual: 4.1.1. Foi testada com o Green Panel 0.18.1.
+Versão atual: 4.2.0. Foi testada com o Green Panel 0.19.0.
 <!-- fim: só no Alicerce -->
 
 Base para sites em PHP com Bootstrap 5, jQuery, Swiper (carrossel), GLightbox (galeria) e Font Awesome.
@@ -66,7 +66,8 @@ npm run novo
 
 O comando pergunta o nome da pasta, onde criar, o nome do site, o endereço, se leva o painel e quais blocos o site usa (banner, galeria, agenda, contato, redes, WhatsApp, mapa e pop-up). Os blocos que ficarem de fora saem com o estilo, a linha deles nas páginas e o módulo do painel. Ele copia o Alicerce sem senhas nem backups, instala os pacotes, faz o primeiro build e mostra o que falta preencher. Se a pasta já existir, ele para sem mexer em nada.
 
-O `package.json` do site novo começa na versão `1.0.0`, que é a do site, e ganha o campo `"alicerce": "4.1.1"`, com a versão do Alicerce de onde ele nasceu. O site não se atualiza sozinho: o campo diz quais mudanças do [tools/CHANGELOG.md](tools/CHANGELOG.md) ele ainda não tem, para trazer à mão as que valerem a pena. Com o painel, a lista `'modulos'` do `cms/config.php` já sai com os módulos que ficaram.
+O `package.json` do site novo começa na versão `1.0.0`, que é a do site, e ganha o campo `"alicerce": "4.2.0"`, com a versão do Alicerce de onde ele nasceu. O site não se atualiza sozinho: o campo diz quais mudanças do [tools/CHANGELOG.md](tools/CHANGELOG.md) ele ainda não tem, para trazer à mão as que valerem a pena. Com o painel, a lista `'modulos'` do `cms/config.php` já sai com os módulos que ficaram.
+<!-- fim: só no Alicerce -->
 
 ## Trocar a versão do Node
 
@@ -78,7 +79,6 @@ nvm use 16.20.2
 ```
 
 Para saber qual está ligada, `node -v`. Se esquecer, `npm run dev` e `npm run build` avisam. A versão certa está no arquivo `.nvmrc`.
-<!-- fim: só no Alicerce -->
 
 ## Comandos
 
@@ -228,6 +228,10 @@ npm run painel -- --site C:/Projetos/M/site
 - **Atualizar:** é o mesmo comando. O conteúdo, os módulos próprios e o `cms/config.php` ficam como estão, e só
   os módulos padrão que o site já tem são atualizados: um módulo que o site tirou não volta. Depois de subir, abra
   `/cms/admin/` no servidor: é nessa hora que o painel copia o banco e atualiza as tabelas.
+- **Identidade do site num site que já existe:** o comando não acrescenta módulo. Copie a pasta
+  `cms/modulos/identidade/` do Green Panel para o site, ponha `'identidade'` na lista `'modulos'` do
+  `cms/config.php` e rode o comando. O site precisa do `inc/identidade.php` e do `header.php` do Alicerce 4.2.0 (e
+  da linha dele no `inc/inicio.php`). O `npm run novo` já leva tudo.
 
 **Só uma versão fechada.** O comando instala o painel só quando a pasta dele está com o git limpo e numa tag igual
 à versão de `cms/nucleo/Config.php` (`v0.18.0`, por exemplo). Assim, uma mudança pela metade no Green Panel não
@@ -258,6 +262,9 @@ O Green Panel deixa o cliente editar o conteúdo pelo navegador. O painel fica n
 - Nas páginas, chame os blocos sem dados: `bloco('banner')`, `bloco('galeria')`, `bloco('agenda')` e
   `bloco('popup')`. Com dados, vale o que está na página.
 - Contatos e redes: enquanto ninguém publicar no painel, vale `inc/site.php`. Depois, vale só o painel.
+- O ícone do site e a imagem de compartilhamento ficam em **Identidade do site**, que só o administrador vê. Ao
+  publicar, o painel gera os tamanhos do ícone em `uploads/identidade/`. Enquanto ninguém publicar, valem o
+  `favicon.ico`, o `img/favicon.svg` e o `'imagem'` de `inc/site.php`.
 - O pop-up aparece só nas páginas que têm `bloco('popup')`. Para todas, ponha no `footer.php`.
 - A prévia abre a página inicial e, para os contatos e o mapa, `/contato`. Se um bloco ficar em outra
   página, mude `paginas` em `cms/config.php`.
@@ -311,9 +318,7 @@ Com o painel, cada página pode ter o seu SEO em Páginas (título, descrição,
 
 O `ignore` do `ftpsync.settings` já impede o envio do que não deve subir, inclusive do `mail/.env`. No servidor, crie esse arquivo pelo painel da hospedagem ou por outro programa de FTP.
 
-<!-- só no Alicerce -->
-O jeito mais simples: `npm run pacote` faz o build e monta em `dist/` só o que sobe. Envie o conteúdo dessa pasta para a raiz do servidor. Na primeira vez, `npm run pacote -- --primeira` leva também o conteúdo do painel e sobe em manutenção. O `dist/` fica no ignore do git e, com `npm run novo` ou `npm run painel`, do ftpsync.
-<!-- fim: só no Alicerce -->
+O jeito mais simples: `npm run pacote` faz o build e monta em `dist/` só o que sobe. Envie o conteúdo dessa pasta para a raiz do servidor. Na primeira vez, `npm run pacote -- --primeira` leva também o conteúdo do painel e sobe em manutenção. O `dist/` fica no ignore do git e do ftpsync.
 
 Para enviar pasta por pasta, encerre o `npm run dev` com Ctrl+C, que gera a versão final, ou rode `npm run build`. Se o Windows perguntar "Deseja finalizar o arquivo em lotes (S/N)?", espere aparecer "Build pronto" e responda `S`. Não feche a janela antes disso.
 

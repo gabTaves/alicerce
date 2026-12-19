@@ -122,10 +122,12 @@ async function testarSiteNovo() {
     const { novo } = await instalarPainel(site, { nome: 'Site de teste' });
     conferir('instala o painel', novo && (await versaoDoPainel(site)) === versao);
     await tirarBlocos({ destino: site, blocos: ['banner', 'whatsapp'], painel: true });
-    conferir('tira os módulos que nenhum bloco usa', (await modulosDoSite(site)).join() === 'banner,contato');
+    // A Identidade do site não é de um bloco: fica sempre
+    const ficam = 'banner,contato,identidade';
+    conferir('tira os módulos que nenhum bloco usa', (await modulosDoSite(site)).join() === ficam);
     conferir('grava a lista no cms/config.php', await gravarModulos(site));
     const config = await readFile(join(site, 'cms/config.php'), 'utf8');
-    const lista = "'modulos' => [\n        'banner',\n        'contato',\n    ],";
+    const lista = "'modulos' => [\n        'banner',\n        'contato',\n        'identidade',\n    ],";
     conferir('com os que ficaram, na ordem padrão', config.includes(lista));
 }
 
@@ -139,7 +141,7 @@ async function testarAtualizacao() {
 
     const { novo } = await instalarPainel(site);
     conferir('atualiza, sem instalar de novo', !novo);
-    conferir('os módulos tirados não voltam', (await modulosDoSite(site)).join() === 'banner,contato');
+    conferir('os módulos tirados não voltam', (await modulosDoSite(site)).join() === 'banner,contato,identidade');
     conferir('os que o site tem são atualizados', (await readFile(blocoDoBanner, 'utf8')) !== 'mudado no site');
     conferir('o cms/config.php do site fica', (await readFile(configDoSite, 'utf8')).endsWith('// do site\n'));
     conferir('o painel.css antigo sai', !(await existe(cssAntigo)));
@@ -154,7 +156,7 @@ async function testarAtualizacao() {
 async function testarModuloNovo() {
     const { status } = spawnSync('node', ['tools/modulo.js', 'depoimentos'], { cwd: site, encoding: 'utf8' });
     const config = await readFile(join(site, 'cms/config.php'), 'utf8');
-    const noFim = config.includes("'contato',\n        'depoimentos',\n    ],");
+    const noFim = config.includes("'identidade',\n        'depoimentos',\n    ],");
     conferir('o npm run modulo põe o módulo novo no fim da lista', status === 0 && noFim);
 }
 
@@ -171,6 +173,9 @@ async function testarReadme() {
     conferir('o título é o nome do site', doSite.startsWith('# Site de teste\n'));
     conferir('sai sem as marcas', !doSite.includes('<!--') && !doSite.includes('-->'));
     conferir('e sem o que é só do Alicerce', !doSite.includes('npm run novo') && !doSite.includes('## Contribuir'));
+    const valemNoSite =
+        doSite.includes('O jeito mais simples: `npm run pacote`') && doSite.includes('## Trocar a versão do Node');
+    conferir('com o npm run pacote e a troca do Node, que valem no site', valemNoSite);
     conferir('o painel aparece do jeito do site', doSite.includes('### Painel para o cliente\n'));
     conferir('os comandos do site ficam', doSite.includes('`npm run modulo -- depoimentos`'));
 }

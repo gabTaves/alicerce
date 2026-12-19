@@ -8,6 +8,7 @@ date_default_timezone_set('America/Sao_Paulo');
 
 require_once __DIR__ . '/html.php';
 require_once __DIR__ . '/pagina.php';
+require_once __DIR__ . '/identidade.php';
 require_once __DIR__ . '/datas.php';
 require_once __DIR__ . '/foto.php';
 require_once __DIR__ . '/mapa.php';

@@ -15,6 +15,7 @@ declare(strict_types=1);
 define('SITE_BASE', '/');
 require __DIR__ . '/../inc/html.php';
 require __DIR__ . '/../inc/pagina.php';
+require __DIR__ . '/../inc/identidade.php';
 
 /** Quantos confere() deram errado até agora. Com $mais, soma um. */
 function erros(bool $mais = false): int
@@ -113,6 +114,31 @@ $semContar = integracoesDaPagina($loja, false);
 confere('no computador e na prévia, o Google não conta visitas', '', $semContar['google']);
 confere('e nada de trechos', ['head' => '', 'fim' => '', 'nonce' => ''], $semContar['trechos']);
 confere('no ar, vale o Google de inc/site.php', 'G-SITE', integracoesDaPagina($loja, true)['google']);
+
+titulo('Identidade do site (inc/identidade.php)');
+$semPainel = identidadeDoSite(null);
+$doSite = array_column($semPainel['icones'], 'href');
+confere('sem o painel, os ícones do site', ['/favicon.ico', '/img/favicon.svg'], $doSite);
+confere('e nenhuma imagem a mais', null, $semPainel['imagem']);
+$vazia = identidadeDoSite(['nome' => '', 'icones' => [], 'favicon' => '', 'imagem' => null]);
+confere('com o painel, sem ícone publicado, também', $semPainel, $vazia);
+$publicada = identidadeDoSite([
+    'nome' => 'Loja',
+    'icones' => [32 => '/u/i-32.png', 180 => '/u/i-180.png', 192 => '/u/i-192.png', 512 => '/u/i-512.png'],
+    'favicon' => '/u/favicon.ico',
+    'imagem' => ['src' => '/u/compartilhar.jpg'],
+]);
+confere('com o ícone publicado, o .ico, o de 192 e o do iPhone', [
+    ['rel' => 'icon', 'href' => '/u/favicon.ico', 'sizes' => '32x32'],
+    ['rel' => 'icon', 'href' => '/u/i-192.png', 'sizes' => '192x192', 'type' => 'image/png'],
+    ['rel' => 'apple-touch-icon', 'href' => '/u/i-180.png'],
+], $publicada['icones']);
+confere('o nome curto vai junto', 'Loja', $publicada['nome']);
+$comImagemDoSite = ['imagemDoSite' => $publicada['imagem']] + $contato;
+$imagemDoPainel = seoDaPaginaAtual($comImagemDoSite, $loja, false)['imagem'];
+confere('a imagem do painel vale no lugar da de inc/site.php', 'https://loja.com/u/compartilhar.jpg', $imagemDoPainel);
+$daPagina = seoDaPaginaAtual(['imagem' => '/img/pagina.jpg'] + $comImagemDoSite, $loja, false)['imagem'];
+confere('mas a da página vem antes', 'https://loja.com/img/pagina.jpg', $daPagina);
 
 echo PHP_EOL, erros() ? erros() . ' com erro.' : 'Tudo certo.', PHP_EOL;
 exit(erros() ? 1 : 0);

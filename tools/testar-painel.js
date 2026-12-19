@@ -15,34 +15,39 @@ const painel = resolve(process.env.GREEN_PANEL || join(raiz, '../0greenpanel'));
 const site = join(dirname(raiz), `_teste-painel-${process.pid}`);
 const senha = randomBytes(8).toString('hex'); // do usuário que só existe no site de teste
 
-let falhas = 0;
+const falhas = []; // o nome de cada parte que falhou, para dizer qual no fim
 try {
     console.log('Funções repetidas');
-    rodar('php', ['tools/comparar.php', painel], raiz);
+    rodar('Funções repetidas', 'php', ['tools/comparar.php', painel], raiz);
 
     await montarSite();
     console.log('\nSite com o painel ainda vazio');
-    rodar('node', [join(raiz, 'tools/testar.js')], site);
+    rodar('Site com o painel ainda vazio', 'node', [join(raiz, 'tools/testar.js')], site);
 
     console.log('\nSite com conteúdo publicado no painel');
     const previa = encher();
-    rodar('node', [join(raiz, 'tools/testar.js')], site);
+    rodar('Site com conteúdo publicado', 'node', [join(raiz, 'tools/testar.js')], site);
     const base = await descobrirEndereco(site);
     await conferirConteudo(base, previa);
     await testarNoNavegador(base);
 } catch (erro) {
-    falhas++;
+    falhas.push(erro.message);
     console.error(erro.message);
 } finally {
     await rm(site, { recursive: true, force: true });
 }
-console.log(falhas ? `\n${falhas} parte(s) com falha.` : '\nAlicerce e painel funcionam juntos.');
-process.exitCode = falhas ? 1 : 0;
+if (falhas.length) {
+    console.log(`\n${falhas.length} parte(s) com falha:`);
+    for (const falha of falhas) console.log(`  - ${falha}`);
+} else {
+    console.log('\nAlicerce e painel funcionam juntos.');
+}
+process.exitCode = falhas.length ? 1 : 0;
 
-/** Mostra a saída do comando e conta uma falha se ele não terminar bem. */
-function rodar(programa, argumentos, pasta) {
-    const { status } = spawnSync(programa, argumentos, { cwd: pasta, stdio: 'inherit' });
-    if (status !== 0) falhas++;
+/** Mostra a saída do comando e anota a parte como falha se ele não terminar bem. */
+function rodar(parte, programa, argumentos, pasta) {
+    const { status, error } = spawnSync(programa, argumentos, { cwd: pasta, stdio: 'inherit' });
+    if (status !== 0) falhas.push(`${parte} (${error?.message ?? `o comando terminou com ${status}`})`);
 }
 
 async function montarSite() {
@@ -52,7 +57,7 @@ async function montarSite() {
     // O teste usa o painel como está na pasta de trabalho, que pode ainda não ter commit nem tag
     await instalarPainel(site, { nome: 'Site de teste', versaoFechada: false });
     await mostrarNaInicial(site);
-    rodar('node', ['tools/modulo.js', 'depoimentos', '--singular', 'depoimento'], site);
+    rodar('Criar o módulo depoimentos', 'node', ['tools/modulo.js', 'depoimentos', '--singular', 'depoimento'], site);
     await mudar(join(site, 'index.php'), (texto) =>
         texto.replace("<?php bloco('agenda'); ?>", "<?php bloco('agenda'); ?>\n        <?php bloco('depoimentos'); ?>"),
     );
@@ -89,6 +94,17 @@ async function conferirConteudo(base, previa) {
     conferir('com a foto enviada pelo painel', inicial.includes('/uploads/'));
     conferir('rascunho não aparece para o visitante', !inicial.includes('Depoimento em rascunho'));
 
+    conferir('o ícone publicado no painel vira o favicon', /uploads\/identidade\/favicon-\d+\.ico/.test(inicial));
+    conferir('e o do iPhone', /rel="apple-touch-icon" href="[^"]+icone-\d+-180\.png"/.test(inicial));
+    conferir('com o nome curto', inicial.includes('name="apple-mobile-web-app-title" content="Teste"'));
+    const favicon = inicial.match(/href="([^"]+favicon-\d+\.ico)"/)?.[1] ?? '';
+    const resposta = favicon ? await fetch(new URL(favicon, base)) : null;
+    conferir('e o .ico abre pelo Apache, apesar da proteção de uploads/', resposta?.status === 200);
+    conferir(
+        'a imagem de compartilhar vem do painel',
+        /property="og:image" content="[^"]+\/uploads\/\d{4}\//.test(inicial),
+    );
+
     const contato = await abrir('contato');
     conferir('telefone do painel vira link com o código do país', contato.includes('tel:+5524999990000'));
     conferir('mapa do painel aparece', contato.includes('Copacabana'));
@@ -102,5 +118,5 @@ async function conferirConteudo(base, previa) {
 
 function conferir(nome, certo) {
     console.log(`  ${certo ? 'ok    ' : 'FALHA '} ${nome}`);
-    if (!certo) falhas++;
+    if (!certo) falhas.push(nome);
 }

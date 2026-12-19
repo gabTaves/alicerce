@@ -10,12 +10,14 @@
 require_once __DIR__ . '/inc/site.php';
 
 $usa = $usa ?? [];
+$identidade = identidadeDoSite(identidadeDoPainel());
 $seo = seoDaPaginaAtual([
     'titulo' => $titulo ?? '',
     'descricao' => $descricao ?? '',
     'paginaDoPainel' => $paginaDoPainel ?? null,
     'seoProprio' => $seoProprio ?? [],
     'imagem' => $imagem ?? null,
+    'imagemDoSite' => $identidade['imagem'],
     'enderecoPrincipal' => $enderecoPrincipal ?? '',
     'foraDosBuscadores' => !empty($foraDosBuscadores),
     'paginaDeErro' => !empty($paginaDeErro),
@@ -66,8 +68,12 @@ $dadosParaBuscadores = dadosEstruturados($site);
     <meta name="twitter:card" content="summary">
 <?php endif; ?>
 
-    <link rel="icon" href="<?= e(url('favicon.ico')) ?>" sizes="32x32">
-    <link rel="icon" href="<?= e(url('img/favicon.svg')) ?>" type="image/svg+xml">
+<?php foreach ($identidade['icones'] as $icone): ?>
+    <link <?= atributos($icone) ?>>
+<?php endforeach; ?>
+<?php if ($identidade['nome'] !== ''): ?>
+    <meta name="apple-mobile-web-app-title" content="<?= e($identidade['nome']) ?>">
+<?php endif; ?>
 
     <link <?= atributos([
         'rel' => 'preload',

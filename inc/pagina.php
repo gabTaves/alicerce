@@ -131,7 +131,8 @@ function seoDaPaginaAtual(array $pagina, array $site, bool $emHomologacao): arra
         $pagina['enderecoPrincipal'] !== '' => $pagina['enderecoPrincipal'],
         default => enderecoDaPagina($site['url']),
     };
-    $imagem = $seo['seo_imagem']['src'] ?? $pagina['imagem'] ?? $site['imagem'];
+    // A da página, a da Identidade do site, no painel, ou a de inc/site.php
+    $imagem = $seo['seo_imagem']['src'] ?? $pagina['imagem'] ?? $pagina['imagemDoSite'] ?? $site['imagem'];
 
     return [
         'robots' => array_keys(array_filter([

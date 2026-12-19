@@ -1,5 +1,21 @@
 # Mudanças
 
+## 4.2.0 - 2026-12-18
+
+- **Ícone e imagem do painel:** com o Green Panel 0.19.0, o `header.php` usa o ícone publicado em Identidade do site
+  (o `.ico`, o PNG de 192 e o `apple-touch-icon` de 180) e o nome curto no celular (`apple-mobile-web-app-title`).
+  A imagem de compartilhamento do painel vale quando a página não tem a dela, antes do `'imagem'` de
+  `inc/site.php`. Sem o painel, ou sem nada publicado, ficam o `favicon.ico` e o `img/favicon.svg`, com o HTML de
+  antes. As funções ficam em `inc/identidade.php` (`identidadeDoSite()`), lido pelo `inc/inicio.php`.
+- O `npm run novo` leva o módulo Identidade do site quando o site tem o painel. O `npm run painel` não acrescenta
+  módulo num site que já existe: o README diz como trazer.
+- **README do site:** passa a levar "O jeito mais simples: `npm run pacote`…" e a seção "Trocar a versão do Node",
+  que também valem para os sites.
+- **Testes:** o `npm run testar:painel` publica um ícone e confere o favicon, o ícone do iPhone, o nome curto e a
+  imagem de compartilhar, e se o `.ico` abre pelo Apache. Quando uma parte falha, ele diz no fim o nome dela.
+  `tools/unidade.php` ganhou o grupo "Identidade do site".
+- Par compatível: Green Panel 0.19.0.
+
 ## 4.1.1 - 2026-12-18
 
 Só organização, sem mudar o que o site faz.

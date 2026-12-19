@@ -36,6 +36,7 @@ publicar('mod_popup', ['titulo' => texto('Pop-up do painel'), 'dias' => '7', 'at
 publicar('mod_contato', ['telefone' => '5524999990000', 'email' => 'contato@exemplo.com']);
 publicar('mod_mapa', ['busca' => 'Praia de Copacabana']);
 publicar('mod_depoimentos', ['titulo' => texto('Depoimento do painel'), 'imagem' => $foto, 'ativo' => 1]);
+publicar('mod_identidade', ['icone' => iconeQuadrado($argv[1]), 'nome' => 'Teste', 'imagem' => $foto]);
 Itens::criar('mod_depoimentos', ['titulo' => texto('Depoimento em rascunho'), 'ativo' => 1, 'ordem' => 2]);
 Usuarios::criar('Teste', 'teste@exemplo.com', $argv[2], 'administrador');
 
@@ -51,4 +52,14 @@ function publicar(string $tabela, array $dados): void
 function texto(string $texto): string
 {
     return Cms\Idiomas::juntar(['pt-br' => $texto]);
+}
+
+/** Um PNG verde de 600 x 600, para o ícone da Identidade do site. Devolve o número da imagem. */
+function iconeQuadrado(string $site): int
+{
+    $icone = imagecreatetruecolor(600, 600);
+    imagefilledrectangle($icone, 0, 0, 599, 599, (int) imagecolorallocate($icone, 0, 160, 0));
+    imagepng($icone, "$site/dados/icone.png");
+
+    return Imagens::guardar("$site/dados/icone.png", 'icone.png');
 }

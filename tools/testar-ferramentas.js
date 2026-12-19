@@ -2,10 +2,11 @@
 // Monta, ao lado do Alicerce, uma cópia do Green Panel com git próprio e um site, e apaga os dois no fim.
 // O painel vem da pasta 0greenpanel, ao lado do Alicerce. Para usar outra: GREEN_PANEL=C:/caminho npm run ...
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { copiarAlicerce, existe, mudar, raiz } from './arquivos.js';
-import { preencher, tirarBlocos } from './novo.js';
+import { preencher, readmeDoSite, tirarBlocos } from './novo.js';
 import {
     compararVersoes,
     conferirVersaoFechada,
@@ -32,6 +33,10 @@ try {
     await testarSiteNovo();
     console.log('\nAtualizar o painel');
     await testarAtualizacao();
+    console.log('\nREADME do site');
+    await testarReadme();
+    console.log('\nTamanho dos arquivos');
+    testarTamanhos();
     console.log('\nMódulo novo e pacote');
     await testarModuloNovo();
     await testarPacote();
@@ -129,12 +134,15 @@ async function testarAtualizacao() {
     const configDoSite = join(site, 'cms/config.php');
     await writeFile(blocoDoBanner, 'mudado no site');
     await mudar(configDoSite, (texto) => `${texto}// do site\n`);
+    const cssAntigo = join(site, 'cms/admin/painel.css'); // de antes da 0.18.1, quando o CSS era um arquivo só
+    await writeFile(cssAntigo, '.velho {}');
 
     const { novo } = await instalarPainel(site);
     conferir('atualiza, sem instalar de novo', !novo);
     conferir('os módulos tirados não voltam', (await modulosDoSite(site)).join() === 'banner,contato');
     conferir('os que o site tem são atualizados', (await readFile(blocoDoBanner, 'utf8')) !== 'mudado no site');
     conferir('o cms/config.php do site fica', (await readFile(configDoSite, 'utf8')).endsWith('// do site\n'));
+    conferir('o painel.css antigo sai', !(await existe(cssAntigo)));
 
     const maisNova = (texto) => texto.replace(/VERSAO = '[^']+'/, "VERSAO = '99.0.0'");
     await mudar(join(site, 'cms/nucleo/Config.php'), maisNova);
@@ -156,4 +164,29 @@ async function testarPacote() {
     const { stdout } = spawnSync('node', [join(raiz, 'tools/pacote.js')], { cwd: site, encoding: 'utf8' });
     const lembra = stdout.includes('Depois de subir, abra /cms/admin/ para o painel atualizar o banco.');
     conferir('o pacote lembra de abrir o painel depois de subir', lembra);
+}
+
+async function testarReadme() {
+    const doSite = readmeDoSite(await readFile(join(raiz, 'README.md'), 'utf8'), 'Site de teste');
+    conferir('o título é o nome do site', doSite.startsWith('# Site de teste\n'));
+    conferir('sai sem as marcas', !doSite.includes('<!--') && !doSite.includes('-->'));
+    conferir('e sem o que é só do Alicerce', !doSite.includes('npm run novo') && !doSite.includes('## Contribuir'));
+    conferir('o painel aparece do jeito do site', doSite.includes('### Painel para o cliente\n'));
+    conferir('os comandos do site ficam', doSite.includes('`npm run modulo -- depoimentos`'));
+}
+
+/** O guia pede um assunto por arquivo, em até umas 250 linhas. Acima de 300, é hora de dividir. */
+function testarTamanhos() {
+    const limite = 300;
+    const { stdout } = spawnSync('git', ['-C', raiz, 'ls-files'], { encoding: 'utf8' });
+    const codigo = stdout
+        .split(/\r?\n/)
+        .filter((arquivo) => /\.(php|js|cjs|scss|css)$/.test(arquivo) && !arquivo.includes('.min.'));
+    const grandes = [];
+    for (const arquivo of codigo) {
+        const linhas = readFileSync(join(raiz, arquivo), 'utf8').split('\n').length - 1;
+        if (linhas > limite) grandes.push(`${arquivo}: ${linhas} linhas`);
+    }
+    conferir(`arquivos de código com até ${limite} linhas`, grandes.length === 0);
+    grandes.forEach((grande) => console.log(`         ${grande}`));
 }

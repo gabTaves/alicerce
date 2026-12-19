@@ -10,44 +10,20 @@
 require_once __DIR__ . '/inc/site.php';
 
 $usa = $usa ?? [];
-if (empty($paginaDeErro)) { // a 404 aberta por outra página não leva o SEO dela
-    $arquivoDaPagina = basename((string) $_SERVER['SCRIPT_NAME'], '.php');
-    $paginaDoPainel ??= (require __DIR__ . '/inc/paginas.php')[$arquivoDaPagina]['modulo'] ?? '';
-}
-$seo = seoDaPagina($paginaDoPainel ?? '', $seoProprio ?? []); // o que a página escolheu no painel
-$robots = array_keys(array_filter([
-    'noindex' => $emHomologacao || !empty($paginaDeErro) || !empty($foraDosBuscadores) || $seo['seo_esconder'],
-    'nofollow' => $seo['seo_nao_seguir'],
-]));
-
-$metaTitulo = match (true) {
-    $seo['seo_titulo'] !== '' => $seo['seo_titulo'],
-    empty($titulo) => $site['nome'],
-    default => $titulo . ' | ' . $site['nome'],
-};
-$metaDescricao = $seo['seo_descricao'] ?: $descricao ?? '';
-$tituloSocial = $seo['seo_social_titulo'] ?: $metaTitulo;
-$descricaoSocial = $seo['seo_social_descricao'] ?: $metaDescricao;
-$imagem = $seo['seo_imagem']['src'] ?? $imagem ?? null;
-// O endereço principal (canonical): o do painel, o que a página definiu ou o dela mesma
-$metaEndereco = match (true) {
-    $seo['seo_canonico'] !== '' => $seo['seo_canonico'],
-    !empty($enderecoPrincipal) => $enderecoPrincipal,
-    default => enderecoDaPagina($site['url']),
-};
-$metaImagem = enderecoCompleto($imagem ?? $site['imagem'], $site['url']);
-
+$seo = seoDaPaginaAtual([
+    'titulo' => $titulo ?? '',
+    'descricao' => $descricao ?? '',
+    'paginaDoPainel' => $paginaDoPainel ?? null,
+    'seoProprio' => $seoProprio ?? [],
+    'imagem' => $imagem ?? null,
+    'enderecoPrincipal' => $enderecoPrincipal ?? '',
+    'foraDosBuscadores' => !empty($foraDosBuscadores),
+    'paginaDeErro' => !empty($paginaDeErro),
+], $site, $emHomologacao);
+// No computador de desenvolvimento e na prévia, as visitas não contam
+$integracoes = integracoesDaPagina($site, !$local && !naPrevia());
+$trechos = $integracoes['trechos']; // o footer.php também usa
 $dadosParaBuscadores = dadosEstruturados($site);
-// Os códigos de Integrações, no painel. No computador de desenvolvimento e na prévia, as visitas não contam
-$semPainel = array_fill_keys(['google', 'pixel', 'verificacao', 'trecho_head', 'trecho_fim'], '');
-$integracoes = function_exists('cmsIntegracoes') ? cmsIntegracoes() : $semPainel;
-$contaVisitas = !$local && !naPrevia();
-$codigoDoGoogle = $contaVisitas ? ($integracoes['google'] ?: $site['google']) : '';
-$codigoDoPixel = $contaVisitas ? $integracoes['pixel'] : '';
-// Os trechos de código de Integrações. Com eles, cada <script> da página leva o nonce: veja trechosDaPagina()
-$trechos = $contaVisitas
-    ? trechosDaPagina($integracoes['trecho_head'], $integracoes['trecho_fim'])
-    : trechosDeCodigo('', '', '');
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -58,33 +34,33 @@ $trechos = $contaVisitas
     <?= $trechos['head'] ?>
 
 <?php endif; ?>
-<?php if ($robots): ?>
-    <meta name="robots" content="<?= e(implode(', ', $robots)) ?>">
+<?php if ($seo['robots']): ?>
+    <meta name="robots" content="<?= e(implode(', ', $seo['robots'])) ?>">
 <?php endif; ?>
 
     <script <?= atributos([
         'src' => arquivo('js/inicio.min.js'),
         'nonce' => $trechos['nonce'] ?: null,
-        'data-google' => $codigoDoGoogle ?: null,
-        'data-pixel' => $codigoDoPixel ?: null,
+        'data-google' => $integracoes['google'] ?: null,
+        'data-pixel' => $integracoes['pixel'] ?: null,
     ]) ?>></script>
 
-    <title><?= e($metaTitulo) ?></title>
-    <meta name="description" content="<?= e($metaDescricao) ?>">
+    <title><?= e($seo['titulo']) ?></title>
+    <meta name="description" content="<?= e($seo['descricao']) ?>">
 <?php if ($integracoes['verificacao']): ?>
     <meta name="google-site-verification" content="<?= e($integracoes['verificacao']) ?>">
 <?php endif; ?>
-<?php if ($metaEndereco && empty($paginaDeErro)): ?>
-    <link rel="canonical" href="<?= e($metaEndereco) ?>">
-    <meta property="og:url" content="<?= e($metaEndereco) ?>">
+<?php if ($seo['endereco']): ?>
+    <link rel="canonical" href="<?= e($seo['endereco']) ?>">
+    <meta property="og:url" content="<?= e($seo['endereco']) ?>">
 <?php endif; ?>
     <meta property="og:type" content="website">
     <meta property="og:locale" content="pt_BR">
     <meta property="og:site_name" content="<?= e($site['nome']) ?>">
-    <meta property="og:title" content="<?= e($tituloSocial) ?>">
-    <meta property="og:description" content="<?= e($descricaoSocial) ?>">
-<?php if ($metaImagem): ?>
-    <meta property="og:image" content="<?= e($metaImagem) ?>">
+    <meta property="og:title" content="<?= e($seo['tituloSocial']) ?>">
+    <meta property="og:description" content="<?= e($seo['descricaoSocial']) ?>">
+<?php if ($seo['imagem']): ?>
+    <meta property="og:image" content="<?= e($seo['imagem']) ?>">
     <meta name="twitter:card" content="summary_large_image">
 <?php else: ?>
     <meta name="twitter:card" content="summary">

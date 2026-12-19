@@ -130,26 +130,22 @@ export async function preencher({ destino, pasta, nome, url }) {
         Object.assign(trava, { name: pasta, version: '1.0.0' });
         Object.assign(trava.packages[''], { name: pasta, version: '1.0.0' });
     });
-    await mudar(join(destino, 'README.md'), (texto) =>
-        texto
-            .replace(/^<p align="center">[\s\S]*?<\/p>\r?\n\r?\n/, '')
-            .replace(/^# Alicerce$/m, () => `# ${nome}`)
-            .replace(/^O alicerce de cada site em PHP\.\r?\n\r?\n/m, '')
-            .replace(/^Versão atual:.*\r?\n\r?\n/m, '')
-            .replace(/^Para entender como tudo funciona.*\n\n/m, '')
-            .replace(/^## O que vem pronto\r?\n[\s\S]*?(?=^## Sumário\r?\n)/m, '')
-            .replace(/^## Sumário\r?\n[\s\S]*?(?=^## Requisitos\r?\n)/m, '')
-            .replace(/## Começar um site novo[\s\S]*?(?=## Comandos)/, '')
-            .replace(/^.*npm run (novo|painel|testar:painel|testar:ferramentas).*\r?\n/gm, '')
-            .replace(/^\| `docs\/marca\/`.*\r?\n/m, '')
-            .replace(
-                /^### Green Panel \(opcional\)\r?\n[\s\S]*?(?=^- Nas páginas, chame os blocos sem dados:)/m,
-                '### Painel para o cliente\n\nO Green Panel deixa o cliente editar o conteúdo pelo navegador. ' +
-                    'O painel fica na pasta `cms/` e o endereço é `/cms/admin/`.\n\n',
-            )
-            .replace(/^## Contribuir\r?\n[\s\S]*?(?=^## Trocas em relação à versão 1\r?\n)/m, ''),
-    );
+    await mudar(join(destino, 'README.md'), (texto) => readmeDoSite(texto, nome));
     await copyFile(join(raiz, 'mail/.env.example'), join(destino, 'mail/.env'));
+}
+
+/**
+ * O README do site, a partir do README do Alicerce. O que vale só aqui fica entre <!-- só no Alicerce --> e
+ * <!-- fim: só no Alicerce -->, e sai, com uma linha em branco depois. O que vale só no site fica escondido num
+ * <!-- no site: ... -->, e aparece. O título vira o nome do site.
+ */
+export function readmeDoSite(texto, nome) {
+    const soNoAlicerce = /^<!-- só no Alicerce -->\r?\n[\s\S]*?^<!-- fim: só no Alicerce -->\r?\n(?:\r?\n)?/gm;
+    const soNoSite = /^<!-- no site:\r?\n([\s\S]*?)^-->\r?\n/gm;
+    return texto
+        .replace(soNoAlicerce, '')
+        .replace(soNoSite, (_, doSite) => doSite)
+        .replace(/^# Alicerce$/m, () => `# ${nome}`);
 }
 
 /** comoFica muda os dados ou devolve outros no lugar. */

@@ -35,7 +35,7 @@ O que acontece quando o cliente clica em **Publicar** num banner:
 | 4 | `cms/nucleo/Acoes/Conteudo.php` | O método `publicar()` grava e publica de uma vez só |
 | 5 | `cms/nucleo/Campos.php` | Confere cada campo conforme o `modulo.php`. Se algo está errado, lança um `Aviso` |
 | 6 | `cms/nucleo/Itens.php` | Guarda o rascunho, publica e anota no registro |
-| 7 | `cms/nucleo/Banco.php` | O único lugar que fala com o SQLite ou o MySQL |
+| 7 | `cms/nucleo/Banco.php` | O único lugar que fala com o SQLite ou o MySQL. As tabelas ficam em `Esquema.php` |
 | 8 | `cms/nucleo/Resposta.php` | Manda o navegador para a lista. Por isso recarregar a página não salva de novo |
 
 E na volta, quando um visitante abre o site: `bloco('banner')` → `doPainel()` em `inc/painel.php` → `Site::dados()` → `Itens::noSite()`, que só devolve o que foi publicado.
@@ -57,11 +57,12 @@ Do mais simples para o mais difícil. Pare quando quiser: cada etapa já serve s
 
 1. `cms/modulos/agenda/modulo.php`: um módulo é só uma lista que descreve os campos.
 2. `cms/nucleo/Painel.php`: comece pelas listas `TELAS` e `ACOES`. Elas são o índice do painel.
-3. `cms/nucleo/Telas.php` junto com `cms/admin/telas/imagens.php`: de onde vêm os dados de uma tela.
+3. `cms/nucleo/Telas.php` junto com `cms/admin/telas/imagens.php`: de onde vêm os dados de uma tela. As telas maiores
+   têm a sua parte em `cms/nucleo/Telas/`, como `Lista.php` e `Formulario.php`.
 4. `cms/nucleo/Acoes/Conteudo.php` e `cms/nucleo/Itens.php`: rascunho, publicação e "desfazer".
 5. `cms/nucleo/Campos.php`: como cada tipo de campo é conferido.
 6. `cms/admin/js/painel.js`: liga os outros arquivos de JavaScript, um por assunto.
-7. `testes/painel.php`, na pasta do painel: lê como uma lista do que ele precisa fazer.
+7. `testes/painel/`, na pasta do painel: um arquivo por área, que lê como uma lista do que ele precisa fazer.
 
 Deixe para o fim `Mapa.php`, `Previa.php` e `Imagens.php`. Funcionam bem e mudam pouco.
 
@@ -108,15 +109,15 @@ A 001 não muda mais: os sites que já rodaram não passam por ela de novo.
 
 Faça a tela **Imagens** dizer quantas existem: "62 imagens". Este é na pasta do painel (`0greenpanel`), num ramo separado: `git switch -c exercicio`.
 
-1. Em `testes/painel.php`, na função `testarPaginas()`, acrescente: `confere('diz quantas imagens existem', str_contains($primeira, '62 imagens'));`
+1. Em `testes/painel/imagens.php`, na função `testarPaginas()`, acrescente: `confere('diz quantas imagens existem', str_contains($primeira, '62 imagens'));`
 2. Rode `composer test` e veja falhar. Um teste que nunca falhou pode não estar testando nada.
-3. Faça passar. Os dados vêm de `Telas::pagina()`, o texto fica em `cms/nucleo/textos/pt-br.php`, e o HTML, em `cms/admin/telas/imagens.php`.
+3. Faça passar. Os dados vêm de `Telas\Lista::pagina()`, em `cms/nucleo/Telas/Lista.php`, o texto fica em `cms/nucleo/textos/pt-br.php`, e o HTML, em `cms/admin/telas/imagens.php`.
 
 <details>
 <summary>Uma solução</summary>
 
 ```php
-// Telas::pagina(): conte uma vez e devolva junto
+// Telas\Lista::pagina(): conte uma vez e devolva junto
 $total = Banco::contar($tabela);
 $paginas = max(1, (int) ceil($total / $porPagina));
 // ... e no return
@@ -138,4 +139,6 @@ $paginas = max(1, (int) ceil($total / $porPagina));
 - **Onde isto é feito?** Copie um texto que aparece na tela e procure no editor (Ctrl+Shift+F). No painel, ele está em `textos/pt-br.php`, e a chave dele leva ao arquivo. No CSS, procure o nome inteiro da classe, como `banner-texto`.
 - **O que esta linha faz ali?** `git log -S "trecho da linha"` mostra quando ela entrou e por quê.
 
-As regras de escrita estão no README, em "Escrever código", e em `docs/guia-de-codigo.md`, no painel.
+As regras de escrita estão no README, em "Escrever código", e em `docs/guia-de-codigo.md`, no painel. Uma delas vale
+para os dois: um assunto por arquivo, em até cerca de 250 linhas. Passou disso, divida pelas partes que já têm um
+comentário de título. `npm run testar:ferramentas`, no Alicerce, e `composer test`, no painel, avisam acima de 300.

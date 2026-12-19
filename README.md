@@ -1,15 +1,20 @@
+<!-- só no Alicerce -->
 <p align="center">
   <img src="docs/marca/simbolo.svg" width="96" height="96" alt="Símbolo do Alicerce">
 </p>
+<!-- fim: só no Alicerce -->
 
 # Alicerce
 
+<!-- só no Alicerce -->
 O alicerce de cada site em PHP.
 
-Versão atual: 4.1.0. Foi testada com o Green Panel 0.18.0.
+Versão atual: 4.1.1. Foi testada com o Green Panel 0.18.1.
+<!-- fim: só no Alicerce -->
 
 Base para sites em PHP com Bootstrap 5, jQuery, Swiper (carrossel), GLightbox (galeria) e Font Awesome.
 
+<!-- só no Alicerce -->
 ## O que vem pronto
 
 - Páginas em PHP que viram endereços sem `.php`, com 404, sitemap, dados estruturados e SEO por página.
@@ -26,6 +31,7 @@ Base para sites em PHP com Bootstrap 5, jQuery, Swiper (carrossel), GLightbox (g
 - [Blocos prontos](#blocos-prontos) e [Green Panel (opcional)](#green-panel-opcional)
 - [Escrever código](#escrever-código) e [Publicar por FTP](#publicar-por-ftp)
 - [Licença](#licença) e [Contribuir](#contribuir)
+<!-- fim: só no Alicerce -->
 
 ## Requisitos
 
@@ -33,7 +39,9 @@ Base para sites em PHP com Bootstrap 5, jQuery, Swiper (carrossel), GLightbox (g
 - Node 26 (a versão do `.nvmrc` é 26.15.0; rode `nvm use 26.15.0` antes de trabalhar)
 - Composer
 
+<!-- só no Alicerce -->
 Para entender como tudo funciona por dentro, comece pelo [guia de estudo](tools/guia-de-estudo.md).
+<!-- fim: só no Alicerce -->
 
 Para desenvolver (`npm run build`, `npm run lint`, `npm test`), instale as dependências:
 
@@ -43,6 +51,7 @@ composer install
 composer install --working-dir=tools/phpcs
 ```
 
+<!-- só no Alicerce -->
 Para só criar um site, não precisa: o `npm run novo` instala no site novo o que ele usa.
 
 ## Começar um site novo
@@ -57,7 +66,7 @@ npm run novo
 
 O comando pergunta o nome da pasta, onde criar, o nome do site, o endereço, se leva o painel e quais blocos o site usa (banner, galeria, agenda, contato, redes, WhatsApp, mapa e pop-up). Os blocos que ficarem de fora saem com o estilo, a linha deles nas páginas e o módulo do painel. Ele copia o Alicerce sem senhas nem backups, instala os pacotes, faz o primeiro build e mostra o que falta preencher. Se a pasta já existir, ele para sem mexer em nada.
 
-O `package.json` do site novo começa na versão `1.0.0`, que é a do site, e ganha o campo `"alicerce": "4.1.0"`, com a versão do Alicerce de onde ele nasceu. O site não se atualiza sozinho: o campo diz quais mudanças do [tools/CHANGELOG.md](tools/CHANGELOG.md) ele ainda não tem, para trazer à mão as que valerem a pena. Com o painel, a lista `'modulos'` do `cms/config.php` já sai com os módulos que ficaram.
+O `package.json` do site novo começa na versão `1.0.0`, que é a do site, e ganha o campo `"alicerce": "4.1.1"`, com a versão do Alicerce de onde ele nasceu. O site não se atualiza sozinho: o campo diz quais mudanças do [tools/CHANGELOG.md](tools/CHANGELOG.md) ele ainda não tem, para trazer à mão as que valerem a pena. Com o painel, a lista `'modulos'` do `cms/config.php` já sai com os módulos que ficaram.
 
 ## Trocar a versão do Node
 
@@ -69,22 +78,31 @@ nvm use 16.20.2
 ```
 
 Para saber qual está ligada, `node -v`. Se esquecer, `npm run dev` e `npm run build` avisam. A versão certa está no arquivo `.nvmrc`.
+<!-- fim: só no Alicerce -->
 
 ## Comandos
 
 | Comando | O que faz |
 |---|---|
-| `npm run novo` | Cria um site novo a partir do Alicerce |
-| `npm run painel -- --site C:/Projetos/M/site` | Instala ou atualiza o Green Panel (à parte, veja abaixo) num site feito com o Alicerce |
 | `npm run modulo -- depoimentos` | Cria um bloco novo e, com o painel, o módulo para o cliente editar |
 | `npm run dev` | Observa `css/`, `js/` e `img/` e recompila, com source maps. Ao sair com Ctrl+C, faz o build final |
 | `npm run build` | Gera os arquivos para publicar, copia as fontes e cria as imagens `.webp` |
 | `npm test` | Roda os testes de unidade (`tools/unidade.php`), abre o site no Edge ou no Chrome e confere páginas, menu, formulário, 404 e bloqueios. Precisa do Apache ligado |
-| `npm run testar:painel` | Só no Alicerce, com o Green Panel ao lado: monta um site temporário com o painel e testa os dois juntos, com o envio do formulário e o JavaScript do painel |
-| `npm run testar:ferramentas` | Só no Alicerce: testa o `npm run novo`, o `npm run painel`, o `npm run modulo` e o `npm run pacote` numa cópia temporária, sem o Apache |
 | `npm run pacote` | Faz o build e monta em `dist/` só o que vai para o servidor. `-- --primeira` leva também o conteúdo do painel e já sobe em manutenção. Com o painel, lembra de abrir `/cms/admin/` depois de subir |
 | `npm run lint` | Verifica JS, SCSS, formatação e PHP, sem mudar nada |
 | `npm run format` | Corrige a formatação |
+
+<!-- só no Alicerce -->
+Só no Alicerce, para criar e testar os sites:
+
+| Comando | O que faz |
+|---|---|
+| `npm run novo` | Cria um site novo a partir do Alicerce |
+| `npm run painel -- --site C:/Projetos/M/site` | Instala ou atualiza o Green Panel (à parte, veja abaixo) num site feito com o Alicerce |
+| `npm run testar:painel` | Só no Alicerce, com o Green Panel ao lado: monta um site temporário com o painel e testa os dois juntos, com o envio do formulário e o JavaScript do painel |
+| `npm run testar:ferramentas` | Só no Alicerce: testa o `npm run novo`, o `npm run painel`, o `npm run modulo` e o `npm run pacote` numa cópia temporária, sem o Apache |
+
+<!-- fim: só no Alicerce -->
 
 ## Onde fica cada coisa
 
@@ -102,9 +120,12 @@ Para saber qual está ligada, `node -v`. Se esquecer, `npm run dev` e `npm run b
 | `assets/`, `webfonts/`, `*.min.*`, `*.webp` | Gerados pelo build, não edite |
 | `mail/` | Envio do formulário e `.env` |
 | `seo/` | Geram o `/robots.txt` e o `/sitemap.xml` |
-| `docs/marca/` | Símbolo, cores, favicon, logo e capa do repositório: a marca do Alicerce |
 | `.github/` | No GitHub: roda `lint`, `build` e `npm test` a cada envio e avisa de atualizações das bibliotecas |
 | `tools/` | Só desenvolvimento: build, testes, verificação do PHP e histórico de mudanças |
+
+<!-- só no Alicerce -->
+A marca do Alicerce (símbolo, cores, favicon, logo e capa do repositório) fica em `docs/marca/`.
+<!-- fim: só no Alicerce -->
 
 As regras do JavaScript ficam em `tools/eslint.config.js`, as do PHP, em `tools/phpcs/regras.xml`, e as do Prettier e do Stylelint, no `package.json`. O site funciona no Chrome e no Edge 100, no Firefox 100 e no Safari 15, ou mais novos. Para mudar, veja `target` em `tools/build.js`.
 
@@ -184,6 +205,7 @@ O mapa aparece sempre e só carrega quando a pessoa rola até perto. No painel, 
 
 Os ícones de `inc/icones/` são do Font Awesome Free (licença CC BY 4.0).
 
+<!-- só no Alicerce -->
 ### Green Panel (opcional)
 
 O Green Panel é um projeto à parte, também em licença MIT. Ele deixa o cliente editar o conteúdo pelo
@@ -226,6 +248,13 @@ o módulo de um bloco novo, `npm run modulo -- nome` cuida das duas pontas.
 
 **O que o cliente edita**
 
+<!-- fim: só no Alicerce -->
+<!-- no site:
+### Painel para o cliente
+
+O Green Panel deixa o cliente editar o conteúdo pelo navegador. O painel fica na pasta `cms/` e o endereço é `/cms/admin/`.
+
+-->
 - Nas páginas, chame os blocos sem dados: `bloco('banner')`, `bloco('galeria')`, `bloco('agenda')` e
   `bloco('popup')`. Com dados, vale o que está na página.
 - Contatos e redes: enquanto ninguém publicar no painel, vale `inc/site.php`. Depois, vale só o painel.
@@ -282,7 +311,9 @@ Com o painel, cada página pode ter o seu SEO em Páginas (título, descrição,
 
 O `ignore` do `ftpsync.settings` já impede o envio do que não deve subir, inclusive do `mail/.env`. No servidor, crie esse arquivo pelo painel da hospedagem ou por outro programa de FTP.
 
+<!-- só no Alicerce -->
 O jeito mais simples: `npm run pacote` faz o build e monta em `dist/` só o que sobe. Envie o conteúdo dessa pasta para a raiz do servidor. Na primeira vez, `npm run pacote -- --primeira` leva também o conteúdo do painel e sobe em manutenção. O `dist/` fica no ignore do git e, com `npm run novo` ou `npm run painel`, do ftpsync.
+<!-- fim: só no Alicerce -->
 
 Para enviar pasta por pasta, encerre o `npm run dev` com Ctrl+C, que gera a versão final, ou rode `npm run build`. Se o Windows perguntar "Deseja finalizar o arquivo em lotes (S/N)?", espere aparecer "Build pronto" e responda `S`. Não feche a janela antes disso.
 
@@ -304,9 +335,11 @@ As bibliotecas usadas têm licenças próprias: Bootstrap, jQuery, Popper, Swipe
 código do Font Awesome é MIT, os ícones são CC BY 4.0 e as fontes (Font Awesome e Montserrat) são SIL
 OFL 1.1. Os textos de cada licença estão nos pacotes em `node_modules/` depois do `npm install`.
 
+<!-- só no Alicerce -->
 ## Contribuir
 
 O [CONTRIBUTING.md](CONTRIBUTING.md) diz como preparar o computador, as regras, os testes e como numerar as versões, que têm tags no git, como `v4.1.0`. Para uma falha de segurança, veja o [SECURITY.md](SECURITY.md).
+<!-- fim: só no Alicerce -->
 
 ## Trocas em relação à versão 1
 

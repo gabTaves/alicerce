@@ -1,5 +1,22 @@
 # Mudanças
 
+## 4.1.1 - 2026-12-18
+
+Só organização, sem mudar o que o site faz.
+
+- **SEO do header:** o título, a descrição, o endereço, a imagem e o robots da página aberta saem de
+  `seoDaPaginaAtual()`, e as integrações de `integracoesDaPagina()`, as duas em `inc/pagina.php`. O `header.php`
+  só mostra. O HTML das páginas ficou igual.
+- **README do site:** as partes que só valem no Alicerce ficam entre `<!-- só no Alicerce -->` e
+  `<!-- fim: só no Alicerce -->`, e o que só vale no site, dentro de `<!-- no site: ... -->`. O `npm run novo` tira o
+  que está entre as marcas (`readmeDoSite()`), em vez de procurar trechos com expressões. O README gerado ficou igual.
+- **Painel 0.18.1:** o `npm run painel` apaga o `cms/admin/painel.css` antigo, que virou `cms/admin/css/`.
+- **Tamanho dos arquivos:** o `npm run testar:ferramentas` avisa arquivo de código com mais de 300 linhas e testa o
+  README do site. O `tools/guia-de-estudo.md` tem a regra de um assunto por arquivo e os caminhos novos do painel.
+- **Favicon:** `favicon.ico` e `img/favicon.svg` com o símbolo do Alicerce. Eram da 4.1.0, mas ficaram fora do commit
+  dela e entraram aqui.
+- Par compatível: Green Panel 0.18.1.
+
 ## 4.1.0 - 2026-12-18
 
 - **Módulos tirados não voltam:** o `npm run novo` grava no `cms/config.php` do site a lista `'modulos'`, com os

@@ -151,8 +151,9 @@ export async function mostrarNaInicial(site) {
 async function copiarPainel(origem, site, novo) {
     const destino = join(site, 'cms');
     const modulosQueOSiteTem = new Set(await modulosDoSite(site));
-    // Tira as telas antigas, para não sobrar arquivo de outra versão. O logo e os textos do site ficam
-    for (const antigo of ['admin/telas', 'admin/js', 'admin/painel.js']) {
+    // Tira as telas antigas, para não sobrar arquivo de outra versão. O logo e os textos do site ficam.
+    // O painel.css saiu na 0.18.1, dividido em admin/css/
+    for (const antigo of ['admin/telas', 'admin/js', 'admin/css', 'admin/painel.js', 'admin/painel.css']) {
         await rm(join(destino, antigo), { recursive: true, force: true });
     }
     const vaiParaOSite = (arquivo) => {

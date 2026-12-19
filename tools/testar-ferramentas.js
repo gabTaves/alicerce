@@ -5,8 +5,9 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { copiarAlicerce, existe, mudar, raiz } from './arquivos.js';
+import { copiarAlicerce, existe, raiz } from './arquivos.js';
 import { preencher, readmeDoSite, tirarBlocos } from './novo.js';
+import { testarAtualizacao } from './testar-atualizacao.js';
 import {
     compararVersoes,
     conferirVersaoFechada,
@@ -32,7 +33,7 @@ try {
     console.log('\nSite novo, com só alguns blocos');
     await testarSiteNovo();
     console.log('\nAtualizar o painel');
-    await testarAtualizacao();
+    await testarAtualizacao({ painel, site, versao, conferir, recusa });
     console.log('\nREADME do site');
     await testarReadme();
     console.log('\nTamanho dos arquivos');
@@ -73,7 +74,7 @@ function testarVersoes() {
 
 /** Uma cópia do Green Panel com git próprio: o teste muda o git dela sem tocar no de verdade. */
 async function montarPainel() {
-    for (const parte of ['cms', 'LICENSE', 'mail/.env.example']) {
+    for (const parte of ['cms', 'LICENSE', 'CHANGELOG.md', 'mail/.env.example']) {
         await cp(join(pastaDoPainel(), parte), join(painel, parte), { recursive: true });
     }
     process.env.GREEN_PANEL = painel;
@@ -121,43 +122,25 @@ async function testarSiteNovo() {
 
     const { novo } = await instalarPainel(site, { nome: 'Site de teste' });
     conferir('instala o painel', novo && (await versaoDoPainel(site)) === versao);
-    await tirarBlocos({ destino: site, blocos: ['banner', 'whatsapp'], painel: true });
+    conferir('o config.php do site fica em inc/painel/', !(await existe(join(site, 'cms/config.php'))));
+    const modulos = await tirarBlocos({ destino: site, blocos: ['banner', 'whatsapp'], painel: true });
     // A Identidade do site não é de um bloco: fica sempre
-    const ficam = 'banner,contato,identidade';
-    conferir('tira os módulos que nenhum bloco usa', (await modulosDoSite(site)).join() === ficam);
-    conferir('grava a lista no cms/config.php', await gravarModulos(site));
-    const config = await readFile(join(site, 'cms/config.php'), 'utf8');
+    conferir('tira os módulos que nenhum bloco usa', modulos.join() === 'banner,contato,identidade');
+    conferir('mas a pasta deles fica em cms/, que é do painel', await existe(join(site, 'cms/modulos/agenda')));
+    conferir('grava a lista no inc/painel/config.php', await gravarModulos(site, modulos));
+    const config = await readFile(join(site, 'inc/painel/config.php'), 'utf8');
+    conferir('com o nome do site', config.includes("'site' => 'Site de teste'"));
     const lista = "'modulos' => [\n        'banner',\n        'contato',\n        'identidade',\n    ],";
     conferir('com os que ficaram, na ordem padrão', config.includes(lista));
-}
-
-async function testarAtualizacao() {
-    const blocoDoBanner = join(site, 'cms/modulos/banner/site.php');
-    const configDoSite = join(site, 'cms/config.php');
-    await writeFile(blocoDoBanner, 'mudado no site');
-    await mudar(configDoSite, (texto) => `${texto}// do site\n`);
-    const cssAntigo = join(site, 'cms/admin/painel.css'); // de antes da 0.18.1, quando o CSS era um arquivo só
-    await writeFile(cssAntigo, '.velho {}');
-
-    const { novo } = await instalarPainel(site);
-    conferir('atualiza, sem instalar de novo', !novo);
-    conferir('os módulos tirados não voltam', (await modulosDoSite(site)).join() === 'banner,contato,identidade');
-    conferir('os que o site tem são atualizados', (await readFile(blocoDoBanner, 'utf8')) !== 'mudado no site');
-    conferir('o cms/config.php do site fica', (await readFile(configDoSite, 'utf8')).endsWith('// do site\n'));
-    conferir('o painel.css antigo sai', !(await existe(cssAntigo)));
-
-    const maisNova = (texto) => texto.replace(/VERSAO = '[^']+'/, "VERSAO = '99.0.0'");
-    await mudar(join(site, 'cms/nucleo/Config.php'), maisNova);
-    await rm(join(site, 'cms/modulos/banner'), { recursive: true });
-    await recusa('não volta para uma versão mais antiga', () => instalarPainel(site), 'Não dá para voltar de versão');
-    conferir('e não muda nada no site', !(await existe(join(site, 'cms/modulos/banner'))));
+    conferir('e a lista passa a valer', (await modulosDoSite(site)).join() === 'banner,contato,identidade');
 }
 
 async function testarModuloNovo() {
     const { status } = spawnSync('node', ['tools/modulo.js', 'depoimentos'], { cwd: site, encoding: 'utf8' });
-    const config = await readFile(join(site, 'cms/config.php'), 'utf8');
+    const config = await readFile(join(site, 'inc/painel/config.php'), 'utf8');
     const noFim = config.includes("'identidade',\n        'depoimentos',\n    ],");
     conferir('o npm run modulo põe o módulo novo no fim da lista', status === 0 && noFim);
+    conferir('na pasta do site', await existe(join(site, 'inc/painel/modulos/depoimentos/modulo.php')));
 }
 
 async function testarPacote() {

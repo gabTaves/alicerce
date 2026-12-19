@@ -9,7 +9,7 @@
 <!-- só no Alicerce -->
 O alicerce de cada site em PHP.
 
-Versão atual: 4.2.0. Foi testada com o Green Panel 0.19.0.
+Versão atual: 4.3.0. Foi testada com o Green Panel 0.20.0.
 <!-- fim: só no Alicerce -->
 
 Base para sites em PHP com Bootstrap 5, jQuery, Swiper (carrossel), GLightbox (galeria) e Font Awesome.
@@ -66,7 +66,7 @@ npm run novo
 
 O comando pergunta o nome da pasta, onde criar, o nome do site, o endereço, se leva o painel e quais blocos o site usa (banner, galeria, agenda, contato, redes, WhatsApp, mapa e pop-up). Os blocos que ficarem de fora saem com o estilo, a linha deles nas páginas e o módulo do painel. Ele copia o Alicerce sem senhas nem backups, instala os pacotes, faz o primeiro build e mostra o que falta preencher. Se a pasta já existir, ele para sem mexer em nada.
 
-O `package.json` do site novo começa na versão `1.0.0`, que é a do site, e ganha o campo `"alicerce": "4.2.0"`, com a versão do Alicerce de onde ele nasceu. O site não se atualiza sozinho: o campo diz quais mudanças do [tools/CHANGELOG.md](tools/CHANGELOG.md) ele ainda não tem, para trazer à mão as que valerem a pena. Com o painel, a lista `'modulos'` do `cms/config.php` já sai com os módulos que ficaram.
+O `package.json` do site novo começa na versão `1.0.0`, que é a do site, e ganha o campo `"alicerce": "4.3.0"`, com a versão do Alicerce de onde ele nasceu. O site não se atualiza sozinho: o campo diz quais mudanças do [tools/CHANGELOG.md](tools/CHANGELOG.md) ele ainda não tem, para trazer à mão as que valerem a pena. Com o painel, a lista `'modulos'` do `inc/painel/config.php` já sai com os módulos que ficaram.
 <!-- fim: só no Alicerce -->
 
 ## Trocar a versão do Node
@@ -88,7 +88,7 @@ Para saber qual está ligada, `node -v`. Se esquecer, `npm run dev` e `npm run b
 | `npm run dev` | Observa `css/`, `js/` e `img/` e recompila, com source maps. Ao sair com Ctrl+C, faz o build final |
 | `npm run build` | Gera os arquivos para publicar, copia as fontes e cria as imagens `.webp` |
 | `npm test` | Roda os testes de unidade (`tools/unidade.php`), abre o site no Edge ou no Chrome e confere páginas, menu, formulário, 404 e bloqueios. Precisa do Apache ligado |
-| `npm run pacote` | Faz o build e monta em `dist/` só o que vai para o servidor. `-- --primeira` leva também o conteúdo do painel e já sobe em manutenção. Com o painel, lembra de abrir `/cms/admin/` depois de subir |
+| `npm run pacote` | Faz o build e monta em `dist/` só o que vai para o servidor. `-- --primeira` leva também o conteúdo do painel e já sobe em manutenção. `-- --atualizacao` monta só o painel (`cms/` e `inc/painel/`) e um `apagar-no-servidor.txt`, depois do `npm run painel`. Com o painel, lembra de abrir `/cms/admin/` depois de subir |
 | `npm run lint` | Verifica JS, SCSS, formatação e PHP, sem mudar nada |
 | `npm run format` | Corrige a formatação |
 
@@ -99,6 +99,7 @@ Só no Alicerce, para criar e testar os sites:
 |---|---|
 | `npm run novo` | Cria um site novo a partir do Alicerce |
 | `npm run painel -- --site C:/Projetos/M/site` | Instala ou atualiza o Green Panel (à parte, veja abaixo) num site feito com o Alicerce |
+| `npm run sites` | Lista os sites de `C:/Projetos` com o painel: a versão dele, a do Alicerce de origem e se estão atrás |
 | `npm run testar:painel` | Só no Alicerce, com o Green Panel ao lado: monta um site temporário com o painel e testa os dois juntos, com o envio do formulário e o JavaScript do painel |
 | `npm run testar:ferramentas` | Só no Alicerce: testa o `npm run novo`, o `npm run painel`, o `npm run modulo` e o `npm run pacote` numa cópia temporária, sem o Apache |
 
@@ -197,7 +198,7 @@ Ficam em `inc/blocos/`. Abra `/blocos` no Alicerce para ver todos. As opções d
 | Campo | `bloco('campo', ['nome' => 'email', ...])` | Da página. É o campo de formulário com rótulo e aviso de erro do `contato.php` |
 | Pop-up | `bloco('popup', ['id' => 'natal', ...])` | Da página ou do painel. `dias` diz quando volta a aparecer |
 
-Banner e pop-up aceitam `de` e `ate` (`AAAA-MM-DD`) para entrar e sair do ar sozinhos. Para criar um bloco, rode `npm run modulo -- depoimentos`: ele escreve um modelo em `inc/blocos/`, o estilo em `css/blocos/_depoimentos.scss` e, se o site tem o painel, o módulo em `cms/modulos/`. O comportamento, se precisar, vai em `js/blocos.js`, dentro de `ligarBlocos()`.
+Banner e pop-up aceitam `de` e `ate` (`AAAA-MM-DD`) para entrar e sair do ar sozinhos. Para criar um bloco, rode `npm run modulo -- depoimentos`: ele escreve um modelo em `inc/blocos/`, o estilo em `css/blocos/_depoimentos.scss` e, se o site tem o painel, o módulo em `inc/painel/modulos/`. O comportamento, se precisar, vai em `js/blocos.js`, dentro de `ligarBlocos()`.
 
 A foto do banner pode ter outra versão para o celular, em pé: `'imagem_celular' => 'img/banner-celular.jpg'`. Sem título, texto nem botão, a imagem aparece inteira e o link vale nela toda.
 
@@ -225,21 +226,32 @@ npm run painel -- --site C:/Projetos/M/site
 - **Site novo:** `npm run novo` pergunta se leva o painel. Respondendo `s`, ele copia `cms/` e já põe
   os blocos na página inicial.
 - **Site que já existe:** `npm run painel -- --site C:/Projetos/M/site`.
-- **Atualizar:** é o mesmo comando. O conteúdo, os módulos próprios e o `cms/config.php` ficam como estão, e só
-  os módulos padrão que o site já tem são atualizados: um módulo que o site tirou não volta. Depois de subir, abra
-  `/cms/admin/` no servidor: é nessa hora que o painel copia o banco e atualiza as tabelas.
-- **Identidade do site num site que já existe:** o comando não acrescenta módulo. Copie a pasta
-  `cms/modulos/identidade/` do Green Panel para o site, ponha `'identidade'` na lista `'modulos'` do
-  `cms/config.php` e rode o comando. O site precisa do `inc/identidade.php` e do `header.php` do Alicerce 4.2.0 (e
-  da linha dele no `inc/inicio.php`). O `npm run novo` já leva tudo.
+- **Atualizar:** é o mesmo comando. A pasta `cms/` é do painel e é trocada inteira. O conteúdo e o `inc/painel/`,
+  com o `config.php` e os módulos do site, ficam como estão. Um módulo padrão que o site não usa fica fora da lista
+  `'modulos'` e não aparece. O comando:
+  - para se algum arquivo de `cms/` foi mudado à mão no site, dizendo qual. Leve a mudança para `inc/painel/`: um
+    módulo lá com o nome de um padrão vale no lugar dele;
+  - num site de antes do Green Panel 0.20.0, leva o `cms/config.php` e os módulos próprios para `inc/painel/` e
+    avisa do que mudou de lugar (o `dirname(__DIR__)` do config muda sozinho; outros caminhos com `__DIR__`, ele
+    pede para conferir);
+  - mostra o que mudou no CHANGELOG do painel, roda o `npm test` do site e, se o site usa git e estava sem
+    mudanças, faz o commit "Green Panel 0.19.0 → 0.20.0".
+- **Subir a atualização:** `npm run pacote -- --atualizacao` monta no `dist/` só `cms/`, `inc/painel/` e um
+  `apagar-no-servidor.txt` com o que saiu desde a versão anterior. Depois de subir, abra `/cms/admin/` no servidor:
+  é nessa hora que o painel copia o banco e atualiza as tabelas. Se a subida ficar pela metade, a tela Módulos
+  avisa.
+- **Quais sites estão atrás:** `npm run sites`.
+- **Identidade do site num site que já existe:** o módulo já vem em `cms/`. Ponha `'identidade'` na lista
+  `'modulos'` do `inc/painel/config.php`. O site precisa do `inc/identidade.php` e do `header.php` do Alicerce 4.2.0
+  (e da linha dele no `inc/inicio.php`). O `npm run novo` já leva tudo.
 
 **Só uma versão fechada.** O comando instala o painel só quando a pasta dele está com o git limpo e numa tag igual
 à versão de `cms/nucleo/Config.php` (`v0.18.0`, por exemplo). Assim, uma mudança pela metade no Green Panel não
 chega a um cliente. Ele também recusa voltar para uma versão mais antiga que a do site. Se parar, faça o commit e a
 tag no Green Panel, ou `git checkout v0.18.0` lá, e rode de novo.
 
-O que o comando faz: copia `cms/` e o `LICENSE` do Green Panel; na primeira vez, preenche
-`cms/config.php` com o nome do site (o `npm run novo` grava também a lista `'modulos'`) e acrescenta as linhas `CMS_*` no `mail/.env` e no
+O que o comando faz: copia `cms/` e o `LICENSE` do Green Panel; na primeira vez, cria o
+`inc/painel/config.php` com o nome do site (o `npm run novo` grava também a lista `'modulos'`) e acrescenta as linhas `CMS_*` no `mail/.env` e no
 `mail/.env.example`; põe `dados/` e `uploads/` no `.gitignore` e no `ignore` do `ftpsync.settings`.
 No site novo, `npm run novo` também põe `bloco('banner')`, `bloco('galeria')`, `bloco('agenda')` e
 `bloco('popup')` na página inicial.
@@ -267,7 +279,7 @@ O Green Panel deixa o cliente editar o conteúdo pelo navegador. O painel fica n
   `favicon.ico`, o `img/favicon.svg` e o `'imagem'` de `inc/site.php`.
 - O pop-up aparece só nas páginas que têm `bloco('popup')`. Para todas, ponha no `footer.php`.
 - A prévia abre a página inicial e, para os contatos e o mapa, `/contato`. Se um bloco ficar em outra
-  página, mude `paginas` em `cms/config.php`.
+  página, mude `paginas` em `inc/painel/config.php`.
 - `dados/` e `uploads/` guardam o conteúdo do cliente. **Não suba nem apague essas pastas no
   servidor**: o painel cria as duas no primeiro acesso.
 - No servidor, preencha `CMS_URL` no `mail/.env`, usado para recuperar a senha.

@@ -153,7 +153,7 @@ async function conferirBloqueios() {
         'header.php',
     ];
     if (existsSync('cms'))
-        internos.push('dados/cms.sqlite', 'cms/config.php', 'cms/nucleo/Banco.php', 'cms/admin/telas/item.php');
+        internos.push('dados/cms.sqlite', 'inc/painel/config.php', 'cms/nucleo/Banco.php', 'cms/admin/telas/item.php');
     for (const arquivo of internos) {
         conferir([403, 404].includes(await status(arquivo)), `${arquivo} abre no navegador`);
     }

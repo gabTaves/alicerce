@@ -1,5 +1,27 @@
 # Mudanças
 
+## 4.3.0 - 2026-12-18
+
+Atualização segura do Green Panel 0.20.0, que deixa `cms/` só para o painel.
+
+- **`npm run painel`:** confere a tag e a versão, como antes; para se algum arquivo de `cms/` foi mudado à mão no
+  site, dizendo qual (pelo `cms/versao.json` do site); troca `cms/` inteira, sem sobras; mostra o trecho do
+  CHANGELOG do painel entre as duas versões; roda o `npm test` do site e, se o site usa git e estava sem mudanças,
+  faz o commit "Green Panel X → Y". Num site antigo, leva o `cms/config.php` e os módulos próprios para
+  `inc/painel/`, avisando o que moveu (o `dirname(__DIR__)` do config é ajustado; outros `__DIR__`, ele pede para
+  conferir). Se o mesmo arquivo existe nos dois lugares, para antes de mexer.
+- **`npm run pacote -- --atualizacao`:** monta só `cms/`, `inc/painel/` e um `apagar-no-servidor.txt` com o que
+  saiu desde a versão anterior, anotada pelo `npm run painel` em `inc/painel/versao-anterior.json`. O `npm run
+  painel` leva ao site o `tools/painel-arquivos.js` e, se o `tools/pacote.js` dele não conhece a opção, o novo.
+- **`npm run sites`:** lista os sites de `C:/Projetos` com o painel, a versão dele, a do Alicerce de origem (ou
+  "desconhecida") e se estão atrás. Só lê.
+- **Sites novos:** o config fica em `inc/painel/config.php`, e o `npm run modulo` cria o módulo em
+  `inc/painel/modulos/`. O `npm run novo` não apaga mais a pasta dos módulos que o site não usa: eles só ficam fora
+  da lista `'modulos'`.
+- O `tools/painel.js` foi dividido em `painel-versao.js`, `painel-arquivos.js` e `painel-site.js`, e os testes da
+  atualização foram para `tools/testar-atualizacao.js`.
+- Par compatível: Green Panel 0.20.0.
+
 ## 4.2.0 - 2026-12-18
 
 - **Ícone e imagem do painel:** com o Green Panel 0.19.0, o `header.php` usa o ícone publicado em Identidade do site

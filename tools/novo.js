@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { basename, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { copiarAlicerce, existe, lerSeExistir, mudar, paraPhp, raiz } from './arquivos.js';
-import { gravarModulos, ignorarNoFtp, instalarPainel, mostrarNaInicial } from './painel.js';
+import { gravarModulos, ignorarNoFtp, instalarPainel, modulosDoSite, mostrarNaInicial } from './painel.js';
 
 // Os blocos que o site pode levar. O campo do formulário (inc/blocos/campo.php) vai sempre
 const BLOCOS = ['banner', 'galeria', 'agenda', 'contato', 'redes', 'whatsapp', 'mapa', 'popup'];
@@ -36,9 +36,9 @@ async function criarSite() {
     await preencher(site);
     const temFtp = await criarFtpSemSenha(site.destino);
     if (site.painel) await porPainel(site, temFtp);
-    await tirarBlocos(site);
-    if (site.painel && !(await gravarModulos(site.destino))) {
-        console.log("Atenção: escreva a lista 'modulos' no cms/config.php, com os módulos de cms/modulos/.");
+    const modulos = await tirarBlocos(site);
+    if (site.painel && !(await gravarModulos(site.destino, modulos))) {
+        console.log("Atenção: escreva a lista 'modulos' no inc/painel/config.php, com os módulos que o site usa.");
     }
     const falhas = INSTALACAO.filter((comando) => !rodar(comando, site.destino));
     mostrarProximosPassos(site, falhas);
@@ -119,7 +119,7 @@ export async function preencher({ destino, pasta, nome, url }) {
     );
     const { version: versaoDoAlicerce } = JSON.parse(await readFile(join(raiz, 'package.json'), 'utf8'));
     await mudarJson(join(destino, 'package.json'), (pacote) => {
-        for (const soDoAlicerce of ['novo', 'painel', 'testar:painel', 'testar:ferramentas']) {
+        for (const soDoAlicerce of ['novo', 'painel', 'sites', 'testar:painel', 'testar:ferramentas']) {
             delete pacote.scripts[soDoAlicerce];
         }
         delete pacote.name;
@@ -176,8 +176,9 @@ async function porPainel({ destino, nome, url }, temFtp) {
 }
 
 /**
- * Tira os blocos que o site não vai usar: o PHP, o estilo, a linha deles nas páginas e, com o painel, o módulo.
- * Um módulo só sai quando nenhum bloco escolhido lê dele, como o contato, que também serve às redes.
+ * Tira os blocos que o site não vai usar: o PHP, o estilo e a linha deles nas páginas. Com o painel, devolve os
+ * módulos que ficam, para a lista 'modulos' do config.php: um módulo só sai quando nenhum bloco escolhido lê dele,
+ * como o contato, que também serve às redes. A pasta dele fica em cms/, que é do painel e vai inteira.
  */
 export async function tirarBlocos({ destino, blocos, painel }) {
     const fora = BLOCOS.filter((bloco) => !blocos.includes(bloco));
@@ -190,11 +191,10 @@ export async function tirarBlocos({ destino, blocos, painel }) {
             await mudar(join(destino, pagina), (texto) => texto.replace(chamada, ''));
         }
     }
-    if (!painel) return;
+    if (!painel) return [];
     const modulosUsados = new Set(blocos.map((bloco) => MODULO_DO_BLOCO[bloco] ?? bloco));
-    for (const modulo of new Set(fora.map((bloco) => MODULO_DO_BLOCO[bloco] ?? bloco))) {
-        if (!modulosUsados.has(modulo)) await rm(join(destino, `cms/modulos/${modulo}`), { recursive: true });
-    }
+    const modulosFora = new Set(fora.map((bloco) => MODULO_DO_BLOCO[bloco] ?? bloco));
+    return (await modulosDoSite(destino)).filter((modulo) => modulosUsados.has(modulo) || !modulosFora.has(modulo));
 }
 
 /** Roda um comando na pasta do site. Devolve false se ele falhar. */

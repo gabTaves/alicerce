@@ -30,7 +30,8 @@ function lerArgumentos() {
 }
 
 async function criar(modulo, temPainel) {
-    const pasta = `cms/modulos/${modulo.slug}`;
+    // Os módulos do site ficam em inc/painel/modulos/: cms/ é do painel e é trocada inteira ao atualizar
+    const pasta = `inc/painel/modulos/${modulo.slug}`;
     // O bloco e o estilo dele têm o mesmo nome: inc/blocos/depoimentos.php e css/blocos/_depoimentos.scss
     const arquivos = {
         [`inc/blocos/${modulo.slug}.php`]: bloco(modulo),
@@ -53,11 +54,12 @@ async function criar(modulo, temPainel) {
 }
 
 /**
- * Com a lista 'modulos' no cms/config.php, só os módulos dela aparecem: o novo entra no fim, que é o fim do menu.
- * Devolve false quando o site não tem a lista, e aí valem todos os de cms/modulos/.
+ * Com a lista 'modulos' no config.php do site, só os módulos dela aparecem: o novo entra no fim, que é o fim do
+ * menu. Devolve false quando o site não tem a lista, e aí valem todos os módulos.
  */
 async function acrescentarNaLista(slug) {
-    const config = await lerSeExistir(join(raiz, 'cms/config.php'));
+    const caminho = await caminhoDoConfig();
+    const config = await lerSeExistir(join(raiz, caminho));
     const lista = config.match(/^( *)'modulos' => \[([^\]]*)\]/m);
     if (!lista) return false;
     const [inteira, recuo, itens] = lista;
@@ -70,8 +72,13 @@ async function acrescentarNaLista(slug) {
     } else {
         comONovo = `${recuo}'modulos' => [${[anteriores, `'${slug}'`].filter(Boolean).join(', ')}]`;
     }
-    await mudar(join(raiz, 'cms/config.php'), (texto) => texto.replace(inteira, () => comONovo));
+    await mudar(join(raiz, caminho), (texto) => texto.replace(inteira, () => comONovo));
     return true;
+}
+
+/** inc/painel/config.php ou, num site com o painel de antes da 0.20.0, cms/config.php. */
+async function caminhoDoConfig() {
+    return (await existe(join(raiz, 'cms/config.php'))) ? 'cms/config.php' : 'inc/painel/config.php';
 }
 
 function bloco({ slug, nome }) {
@@ -197,8 +204,9 @@ function mostrarProximosPassos({ slug }, arquivos, { temPainel, naLista }) {
     ];
     if (temPainel) {
         passos.push('Abra cms/admin/: a tabela é criada nessa hora, e o módulo aparece no menu');
-        if (naLista) passos.push(`O '${slug}' entrou no fim da lista 'modulos' do cms/config.php: mude a ordem lá`);
-        passos.push(`Se o bloco não ficar na página inicial, indique a página em 'paginas', no cms/config.php`);
+        if (naLista)
+            passos.push(`O '${slug}' entrou no fim da lista 'modulos' do inc/painel/config.php: mude a ordem lá`);
+        passos.push(`Se o bloco não ficar na página inicial, indique a página em 'paginas', no inc/painel/config.php`);
     }
     console.log(`\nPróximos passos:\n${passos.map((passo, i) => `  ${i + 1}. ${passo}`).join('\n')}`);
 }

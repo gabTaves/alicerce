@@ -83,8 +83,8 @@ Crie a página `/servicos`, com um título, e ponha no menu.
 
 Rode `npm run modulo -- depoimentos`, ponha `bloco('depoimentos')` na página inicial e publique um depoimento no painel. Depois, acrescente o campo **Cidade**. São três lugares:
 
-1. O banco: crie `cms/modulos/depoimentos/migracoes/002_cidade.php`.
-2. O formulário: um campo `cidade`, do tipo `texto`, em `cms/modulos/depoimentos/modulo.php`.
+1. O banco: crie `inc/painel/modulos/depoimentos/migracoes/002_cidade.php`.
+2. O formulário: um campo `cidade`, do tipo `texto`, em `inc/painel/modulos/depoimentos/modulo.php`.
 3. O site: mostre em `inc/blocos/depoimentos.php`, só quando estiver preenchido.
 
 <details>

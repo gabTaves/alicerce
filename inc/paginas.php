@@ -6,7 +6,7 @@ declare(strict_types=1);
 // Uma página nova entra aqui, e o resto segue sozinho:
 //   - header.php acha o SEO da página pelo nome do arquivo
 //   - seo/sitemap.php tira do mapa a página escondida do Google
-//   - no cms/config.php, 'paginas' => [...] + array_column(require dirname(__DIR__) . '/inc/paginas.php',
+//   - no inc/painel/config.php, 'paginas' => [...] + array_column(require dirname(__DIR__) . '/paginas.php',
 //     'endereco', 'modulo') faz a prévia de cada módulo abrir a página dele
 //
 // arquivo da página, sem .php => [

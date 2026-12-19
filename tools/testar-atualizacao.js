@@ -49,6 +49,9 @@ async function comoSiteAntigo(site) {
     );
     await mkdir(join(site, 'cms/modulos/vagas'), { recursive: true });
     await writeFile(join(site, 'cms/modulos/vagas/modulo.php'), "<?php\nreturn require __DIR__ . '/campos.php';\n");
+    await mkdir(join(site, 'cms/modulos/vagas/migracoes'));
+    const migracao = "<?php\nrequire dirname(__DIR__, 4) . '/inc/a.php';\nrequire dirname(__DIR__) . '/b.php';\n";
+    await writeFile(join(site, 'cms/modulos/vagas/migracoes/001_criar.php'), migracao);
     await writeFile(join(site, 'cms/admin/painel.css'), '.velho {}'); // de antes da 0.18.1
 }
 
@@ -65,12 +68,20 @@ async function testarSiteAntigo({ site, conferir }) {
     conferir('o config.php vai para inc/painel/', !(await existe(join(site, 'cms/config.php'))));
     conferir('com a raiz do site certa no caminho', config.includes("dirname(__DIR__, 2) . '/inc/iniciais.php'"));
     conferir('o módulo próprio também', await existe(join(site, 'inc/painel/modulos/vagas/modulo.php')));
-    const avisaDoModulo = resultado.movidos.some((movido) => movido.includes('confira os caminhos com __DIR__'));
-    conferir('e avisa do caminho com __DIR__ dele', avisaDoModulo && resultado.movidos.length === 2);
+    const migracao = await readFile(join(site, 'inc/painel/modulos/vagas/migracoes/001_criar.php'), 'utf8');
+    conferir('o caminho até a raiz, na migração, sobe um nível a mais', migracao.includes('dirname(__DIR__, 5)'));
+    const aviso = resultado.movidos.find((movido) => movido.includes('confira os caminhos com __DIR__'));
+    const soOOutro = aviso?.includes('migracoes/001_criar.php') && !aviso.includes('modulo.php');
+    conferir('e só avisa do que sobe até outro lugar', soOOutro && resultado.movidos.length === 2);
     const modulos = (await modulosDoSite(site)).join();
     conferir('os módulos do site continuam os mesmos', modulos === 'banner,contato,identidade');
     const apagados = await apagadosNaAtualizacao(site);
-    const saem = ['cms/admin/painel.css', 'cms/config.php', 'cms/modulos/vagas/modulo.php'];
+    const saem = [
+        'cms/admin/painel.css',
+        'cms/config.php',
+        'cms/modulos/vagas/modulo.php',
+        'cms/modulos/vagas/migracoes/001_criar.php',
+    ];
     conferir(
         'o que sai do servidor fica anotado',
         saem.every((caminho) => apagados.apagar.includes(caminho)),

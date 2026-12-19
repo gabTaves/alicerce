@@ -1,5 +1,16 @@
 # Mudanças
 
+## 4.3.1 - 2026-12-19
+
+Correção achada ao converter a demo e a NOVA para o Green Panel 0.20.0.
+
+- **`npm run painel`, site antigo:** um módulo que sai de `cms/modulos/` fica um nível mais fundo em
+  `inc/painel/modulos/`, e o caminho que subia até a raiz do site numa migração (`dirname(__DIR__, 4)`) passa a
+  subir um nível a mais (`dirname(__DIR__, 5)`), como já acontecia com o `dirname(__DIR__)` do config.php. Antes,
+  ele só avisava, e uma instalação nova do site quebraria nessa migração. Um caminho dentro do próprio módulo
+  (`__DIR__ . '/campos.php'`) não gera mais aviso; só o que sobe até outro lugar.
+- O `npm test` do site roda sem o aviso DEP0190 do Node.
+
 ## 4.3.0 - 2026-12-18
 
 Atualização segura do Green Panel 0.20.0, que deixa `cms/` só para o painel.

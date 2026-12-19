@@ -108,8 +108,7 @@ async function gitDoSiteLimpo(site) {
  * "Green Panel X → Y". Devolve o que fez, para mostrar.
  */
 export function fecharAtualizacao(site, { anterior, versao, gitLimpo }, { rodarTestes = true } = {}) {
-    const passou =
-        !rodarTestes || spawnSync('npm', ['test'], { cwd: site, stdio: 'inherit', shell: true }).status === 0;
+    const passou = !rodarTestes || spawnSync('npm test', { cwd: site, stdio: 'inherit', shell: true }).status === 0;
     if (!passou) return { passou, commit: false };
     if (!gitLimpo) return { passou, commit: false };
     git(site, ['add', '-A']);

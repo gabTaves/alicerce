@@ -100,9 +100,10 @@ export async function moverDoLugarAntigo(site, modulosDoPainel) {
 }
 
 /**
- * Um caminho escrito a partir da pasta do arquivo (__DIR__) muda de sentido com a pasta nova. No config.php, a
- * raiz do site era dirname(__DIR__) e passa a ser dirname(__DIR__, 2): esse muda sozinho. O resto vai no aviso,
- * para a pessoa conferir.
+ * Um caminho escrito a partir da pasta do arquivo (__DIR__) muda de sentido com a pasta nova, que fica um nível
+ * mais funda (cms/ → inc/painel/). O que subia até a raiz do site (dirname(__DIR__) no config.php,
+ * dirname(__DIR__, 4) numa migração) sobe um nível a mais: esse muda sozinho. Um caminho dentro do próprio módulo
+ * (__DIR__ . '/campos.php') continua certo. Um que subia até outro lugar vai no aviso, para a pessoa conferir.
  */
 async function ajustarCaminhos(site, para) {
     const arquivos = para.endsWith('.php')
@@ -110,13 +111,14 @@ async function ajustarCaminhos(site, para) {
         : (await arquivosDaPasta(site, para)).filter((caminho) => caminho.endsWith('.php'));
     const paraConferir = [];
     for (const caminho of arquivos) {
+        const niveis = caminho.split('/').length - 1; // até a raiz, na pasta nova
         const antes = await readFile(join(site, caminho), 'utf8');
-        const depois = para.endsWith('config.php')
-            ? antes.replace(/dirname\(__DIR__\)/g, 'dirname(__DIR__, 2)')
-            : antes;
+        const depois = antes.replace(/dirname\(__DIR__(?:, (\d+))?\)/g, (trecho, subia = '1') =>
+            Number(subia) === niveis - 1 ? `dirname(__DIR__, ${niveis})` : trecho,
+        );
         if (depois !== antes) await writeFile(join(site, caminho), depois);
-        const outrosCaminhos = depois.replace(/dirname\(__DIR__, 2\)/g, '');
-        if (outrosCaminhos.includes('__DIR__')) paraConferir.push(caminho);
+        const subidas = [...depois.matchAll(/dirname\(__DIR__(?:, (\d+))?\)/g)];
+        if (subidas.some(([, subia = '1']) => Number(subia) !== niveis)) paraConferir.push(caminho);
     }
     return paraConferir.length ? ` (confira os caminhos com __DIR__ em ${paraConferir.join(', ')})` : '';
 }

@@ -9,7 +9,7 @@
 <!-- só no Alicerce -->
 O alicerce de cada site em PHP.
 
-Versão atual: 4.3.0. Foi testada com o Green Panel 0.20.0.
+Versão atual: 4.3.1. Foi testada com o Green Panel 0.20.0.
 <!-- fim: só no Alicerce -->
 
 Base para sites em PHP com Bootstrap 5, jQuery, Swiper (carrossel), GLightbox (galeria) e Font Awesome.
@@ -66,7 +66,7 @@ npm run novo
 
 O comando pergunta o nome da pasta, onde criar, o nome do site, o endereço, se leva o painel e quais blocos o site usa (banner, galeria, agenda, contato, redes, WhatsApp, mapa e pop-up). Os blocos que ficarem de fora saem com o estilo, a linha deles nas páginas e o módulo do painel. Ele copia o Alicerce sem senhas nem backups, instala os pacotes, faz o primeiro build e mostra o que falta preencher. Se a pasta já existir, ele para sem mexer em nada.
 
-O `package.json` do site novo começa na versão `1.0.0`, que é a do site, e ganha o campo `"alicerce": "4.3.0"`, com a versão do Alicerce de onde ele nasceu. O site não se atualiza sozinho: o campo diz quais mudanças do [tools/CHANGELOG.md](tools/CHANGELOG.md) ele ainda não tem, para trazer à mão as que valerem a pena. Com o painel, a lista `'modulos'` do `inc/painel/config.php` já sai com os módulos que ficaram.
+O `package.json` do site novo começa na versão `1.0.0`, que é a do site, e ganha o campo `"alicerce": "4.3.1"`, com a versão do Alicerce de onde ele nasceu. O site não se atualiza sozinho: o campo diz quais mudanças do [tools/CHANGELOG.md](tools/CHANGELOG.md) ele ainda não tem, para trazer à mão as que valerem a pena. Com o painel, a lista `'modulos'` do `inc/painel/config.php` já sai com os módulos que ficaram.
 <!-- fim: só no Alicerce -->
 
 ## Trocar a versão do Node
@@ -232,8 +232,8 @@ npm run painel -- --site C:/Projetos/M/site
   - para se algum arquivo de `cms/` foi mudado à mão no site, dizendo qual. Leve a mudança para `inc/painel/`: um
     módulo lá com o nome de um padrão vale no lugar dele;
   - num site de antes do Green Panel 0.20.0, leva o `cms/config.php` e os módulos próprios para `inc/painel/` e
-    avisa do que mudou de lugar (o `dirname(__DIR__)` do config muda sozinho; outros caminhos com `__DIR__`, ele
-    pede para conferir);
+    avisa do que mudou de lugar (um caminho com `dirname(__DIR__, N)` que subia até a raiz do site ganha um
+    nível sozinho; um que subia até outro lugar, ele pede para conferir);
   - mostra o que mudou no CHANGELOG do painel, roda o `npm test` do site e, se o site usa git e estava sem
     mudanças, faz o commit "Green Panel 0.19.0 → 0.20.0".
 - **Subir a atualização:** `npm run pacote -- --atualizacao` monta no `dist/` só `cms/`, `inc/painel/` e um
